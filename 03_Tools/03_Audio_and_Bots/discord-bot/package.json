@@ -1,0 +1,14 @@
+{
+  "name": "iphcedica-discord-bot",
+  "version": "1.0.0",
+  "description": "魔術言語 Iphcedica 術式自動解析・CDE理論効果表示 Discord Bot",
+  "main": "src/bot.js",
+  "scripts": {
+    "start": "node src/bot.js",
+    "test": "node test/parser.test.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5"
+  }
+}

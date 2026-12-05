@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>魔術言語 Iphcedica — ERI理論・真CDE理論 統合演算シミュレータ</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Noto Sans JP, JetBrains Mono, Cinzel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Cinzel', 'Noto Sans JP', 'serif'],
+          },
+          colors: {
+            arcane: {
+              950: '#060913',
+              900: '#0b1120',
+              850: '#111827',
+              800: '#1e293b',
+              700: '#334155',
+              gold: '#f59e0b',
+              cyan: '#06b6d4',
+              emerald: '#10b981',
+              rose: '#f43f5e',
+              violet: '#8b5cf6'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #060913;
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(6, 182, 212, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(139, 92, 246, 0.06) 0%, transparent 45%);
+      color: #e2e8f0;
+    }
+
+    /* Custom Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b1120;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      margin-top: -7px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #7dd3fc;
+    }
+    input[type="range"].slider-amber::-webkit-slider-thumb {
+      background: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+    }
+    input[type="range"].slider-emerald::-webkit-slider-thumb {
+      background: #10b981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+    input[type="range"].slider-violet::-webkit-slider-thumb {
+      background: #a855f7;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+    }
+
+    /* Subtle glassmorphism card */
+    .arcane-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+    .arcane-card-highlight {
+      border-color: rgba(6, 182, 212, 0.45);
+      box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.15);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 pb-16">
+
+  <!-- Top Header Banner -->
+  <header class="border-b border-slate-800/80 bg-slate-950/90 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 via-amber-500/20 to-violet-500/20 border border-cyan-500/40 flex items-center justify-center shadow-inner">
+          <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="12" cy="12" r="9" stroke-dasharray="4 2" />
+            <polygon points="12,4 19,17 5,17" stroke="currentColor" fill="rgba(6,182,212,0.1)" />
+            <circle cx="12" cy="13" r="2" fill="#f59e0b" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-cyan-950/90 text-cyan-300 border border-cyan-700/50">ERI Theory Ver 1.0 × True CDE</span>
+            <span class="text-[10px] font-mono text-amber-400/90 hidden md:inline">τ = 2π ≈ 6.283185 | 1 Es = 3.683 kJ</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+            魔術言語 Iphcedica <span class="text-cyan-400 font-normal">—</span> ERI理論 物理干渉・魔術エネルギー演算シミュレータ
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <button id="btnResetStandard" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/80 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          標準状態リセット (n=1, 1度)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- Top Grid: Left Parameter Controls (5 cols) & Right Real-time Readout Cards (7 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: PARAMETER CONTROLS -->
+      <section class="lg:col-span-5 arcane-card rounded-2xl p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">パラメータ設定パネル (Input Variables)</h2>
+          </div>
+          <span id="currentSpaceBadge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            一般状態 (n = 1.00)
+          </span>
+        </div>
+
+        <!-- 1. Interference Coefficient n -->
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800/90 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="numN" class="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+              <span>① 空間干渉係数</span>
+              <span class="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">n</span>
+              <span class="text-[11px] text-slate-400 font-normal">(0 &lt; n)</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input id="numN" type="number" min="0.01" max="20" step="0.01" value="1.00"
+                class="w-24 text-right font-mono text-sm font-bold bg-slate-950 text-amber-300 border border-amber-500/40 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-amber-400">
+            </div>
+          </div>
+
+          <input id="sliderN" type="range" min="0.05" max="6.00" step="0.01" value="1.00" class="w-full slider-amber">
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] text-slate-400 flex justify-between">
+              <span>空間プリセット（特殊結界・干渉領域）：</span>
+              <span id="nExponentLabel" class="font-mono text-amber-400/90">J ∝ A^1.00 / E ∝ A^2.00</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-n="0.125" class="preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-slate-800/90 hover:bg-amber-500/20 hover:border-amber-500/50 border border-slate-700 text-slate-300 transition text-center" title="2度0分が相殺効率極大となる超低干渉空間">
+                n=0.125<span class="block text-[9px] text-slate-400">2度最適</span>
+              </button>
+              <button type="button" data-n="0.50" class="preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-slate-800/90 hover:bg-amber-500/20 hover:border-amber-500/50 border border-slate-700 text-slate-300 transition text-center" title="物理衝撃を抑え対人殺傷を通す暗殺・透過空間">
+                n=0.50<span class="block text-[9px] text-slate-400">低干渉透過</span>
+              </button>
+              <button type="button" data-n="1.00" class="preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-amber-500/20 border border-amber-500/60 text-amber-200 transition text-center" title="エストンの法則が成立する標準物理空間">
+                n=1.00<span class="block text-[9px] text-amber-300/80">標準空間</span>
+              </button>
+              <button type="button" data-n="1.50" class="preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-slate-800/90 hover:bg-amber-500/20 hover:border-amber-500/50 border border-slate-700 text-slate-300 transition text-center" title="3度1分(miles)が最高相殺効率となる中干渉空間">
+                n=1.50<span class="block text-[9px] text-slate-400">3度1分最適</span>
+              </button>
+              <button type="button" data-n="2.00" class="preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-slate-800/90 hover:bg-amber-500/20 hover:border-amber-500/50 border border-slate-700 text-slate-300 transition text-center" title="J=HA², E=(1/3)HA³ となる高干渉・攻城粉砕結界">
+                n=2.00<span class="block text-[9px] text-slate-400">高干渉攻城</span>
+              </button>
+              <button type="button" data-n="3.00" class="preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-slate-800/90 hover:bg-amber-500/20 hover:border-amber-500/50 border border-slate-700 text-slate-300 transition text-center" title="3度3分(4度ozete)が最適となる重干渉結界">
+                n=3.00<span class="block text-[9px] text-slate-400">3度3分最適</span>
+              </button>
+              <button type="button" data-n="4.162" class="preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-slate-800/90 hover:bg-amber-500/20 hover:border-amber-500/50 border border-slate-700 text-slate-300 transition text-center" title="E/C極大とD/C極大が4度(6.00 S)で完全一致する特異点">
+                n=4.162<span class="block text-[9px] text-slate-400">攻防一致点</span>
+              </button>
+              <button type="button" data-n="5.00" class="preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-slate-800/90 hover:bg-amber-500/20 hover:border-amber-500/50 border border-slate-700 text-slate-300 transition text-center" title="最適入力魔力量が完全円環定数τと一致する臨界空間">
+                n=5.00<span class="block text-[9px] text-slate-400">τ臨界空間</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Mage Fixed Value H -->
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800/90 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="numH" class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
+              <span>② 術師固定値（変換効率）</span>
+              <span class="font-mono text-sm px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">H</span>
+              <span class="text-[11px] text-slate-400 font-normal">[R/S²]</span>
+            </label>
+            <input id="numH" type="number" min="0.05" max="10.0" step="0.05" value="1.00"
+              class="w-24 text-right font-mono text-sm font-bold bg-slate-950 text-emerald-300 border border-emerald-500/40 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+          </div>
+          <input id="sliderH" type="range" min="0.10" max="3.00" step="0.05" value="1.00" class="w-full slider-emerald">
+          <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+            <button type="button" data-h="0.50" class="preset-h hover:text-emerald-300 transition">消耗時(0.50)</button>
+            <button type="button" data-h="0.80" class="preset-h hover:text-emerald-300 transition">一般術師(0.80)</button>
+            <button type="button" data-h="1.00" class="preset-h text-emerald-400 font-semibold">標準基準(1.00)</button>
+            <button type="button" data-h="1.25" class="preset-h hover:text-emerald-300 transition">熟練術師(1.25)</button>
+            <button type="button" data-h="1.50" class="preset-h hover:text-emerald-300 transition">英雄級(1.50)</button>
+          </div>
+        </div>
+
+        <!-- 3. Mana Quantity A (Ain & Aout Linked) -->
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
+              <span>③ 魔力量設定</span>
+              <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">A_in ⇔ A_out</span>
+            </span>
+            <span id="degreeNameBadge" class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-500/40">
+              1度0分 (Arith)
+            </span>
+          </div>
+
+          <!-- Input Mana Ain -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="numAin" class="text-xs text-slate-300 flex items-center gap-1">
+                <span>入力魔力量 <strong class="font-mono text-cyan-300">A_in</strong> [S]</span>
+                <span class="text-[10px] text-slate-400">(術師が注ぎ込む原初魔力)</span>
+              </label>
+              <input id="numAin" type="number" min="0.05" max="20.0" step="0.005" value="1.000"
+                class="w-24 text-right font-mono text-sm font-bold bg-slate-950 text-cyan-300 border border-cyan-500/40 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+            </div>
+            <input id="sliderAin" type="range" min="0.10" max="10.00" step="0.005" value="1.000" class="w-full">
+          </div>
+
+          <!-- Output Mana Aout (Bidirectionally synced) -->
+          <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <label for="numAout" class="text-xs text-slate-300 flex items-center gap-1">
+                <span>実効出力魔力量 <strong class="font-mono text-sky-300">A_out</strong> [S]</span>
+                <span class="text-[10px] text-slate-400">(上限 τ ≈ 6.283 S)</span>
+              </label>
+              <input id="numAout" type="number" min="0.05" max="6.282" step="0.001" value="1.000"
+                class="w-24 text-right font-mono text-sm font-bold bg-slate-950 text-sky-300 border border-sky-500/40 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-sky-400">
+            </div>
+            <input id="sliderAout" type="range" min="0.10" max="6.25" step="0.001" value="1.000" class="w-full">
+            <div class="flex justify-between text-[11px] font-mono text-slate-400">
+              <span id="saturationLossText">空間減衰率: 0.02%</span>
+              <span id="overloadFactorText">過負荷倍率: ×1.001</span>
+            </div>
+          </div>
+
+          <!-- Quick Degree & Sub-degree Matrix -->
+          <div class="space-y-2 pt-1 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-slate-400">度数・細度クイック選択（応用基底法）：</span>
+              <button type="button" id="btnSetOptimalA" class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition flex items-center gap-1">
+                <span>★現在nの最適点 A* をセット</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
+              <button type="button" data-ain="0.250" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">0度1分<span class="block text-[9px] text-slate-400">0.25S</span></button>
+              <button type="button" data-ain="0.500" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">0度2分<span class="block text-[9px] text-slate-400">0.50S</span></button>
+              <button type="button" data-ain="0.750" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">0度3分<span class="block text-[9px] text-slate-400">0.75S</span></button>
+              <button type="button" data-ain="1.000" class="preset-a py-1 px-1 rounded bg-cyan-500/25 border border-cyan-400/70 text-cyan-200 font-bold">1度0分<span class="block text-[9px] text-cyan-300">1.00S</span></button>
+
+              <button type="button" data-ain="1.375" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">1度1分<span class="block text-[9px] text-slate-400">1.375S</span></button>
+              <button type="button" data-ain="1.750" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">1度2分<span class="block text-[9px] text-slate-400">1.75S</span></button>
+              <button type="button" data-ain="2.125" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">1度3分<span class="block text-[9px] text-slate-400">2.125S</span></button>
+              <button type="button" data-ain="2.500" class="preset-a py-1 px-1 rounded bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-600 text-cyan-200 font-semibold">2度0分<span class="block text-[9px] text-slate-400">2.50S</span></button>
+
+              <button type="button" data-ain="2.925" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">2度1分<span class="block text-[9px] text-slate-400">2.925S</span></button>
+              <button type="button" data-ain="3.350" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">2度2分<span class="block text-[9px] text-slate-400">3.35S</span></button>
+              <button type="button" data-ain="3.775" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">2度3分<span class="block text-[9px] text-slate-400">3.775S</span></button>
+              <button type="button" data-ain="4.200" class="preset-a py-1 px-1 rounded bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-600 text-cyan-200 font-semibold">3度0分<span class="block text-[9px] text-slate-400">4.20S</span></button>
+
+              <button type="button" data-ain="4.650" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">3度1分<span class="block text-[9px] text-slate-400">4.65S</span></button>
+              <button type="button" data-ain="5.100" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">3度2分<span class="block text-[9px] text-slate-400">5.10S</span></button>
+              <button type="button" data-ain="5.550" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">3度3分<span class="block text-[9px] text-slate-400">5.55S</span></button>
+              <button type="button" data-ain="6.000" class="preset-a py-1 px-1 rounded bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-600 text-cyan-200 font-semibold">4度0分<span class="block text-[9px] text-slate-400">6.00S</span></button>
+
+              <button type="button" data-ain="6.500" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">4度1分<span class="block text-[9px] text-slate-400">6.50S</span></button>
+              <button type="button" data-ain="7.000" class="preset-a py-1 px-1 rounded bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 text-slate-300">4度2分<span class="block text-[9px] text-slate-400">7.00S</span></button>
+              <button type="button" data-ain="8.000" class="preset-a py-1 px-1 rounded bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-600 text-violet-300 font-semibold">5度0分<span class="block text-[9px] text-slate-400">8.00S</span></button>
+              <button type="button" data-ain="10.000" class="preset-a py-1 px-1 rounded bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-600 text-rose-300 font-semibold">6度0分<span class="block text-[9px] text-slate-400">10.0S</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Auxiliary CDE Parameters (F & G) -->
+        <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 space-y-3">
+          <div class="text-xs font-semibold text-slate-300 flex items-center justify-between">
+            <span>④ 補助パラメータ（コスト負荷 F ・ 命中位相 G）</span>
+            <span class="text-[11px] font-mono text-slate-400" id="sinGReadout">sin G = 1.000</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="numF" class="text-slate-400">術固有負荷 <strong class="font-mono text-violet-300">F</strong> [Ar/S]</label>
+                <input id="numF" type="number" min="0.1" max="10.0" step="0.1" value="1.00"
+                  class="w-16 text-right font-mono text-xs font-bold bg-slate-950 text-violet-300 border border-slate-700 rounded px-1.5 py-0.5">
+              </div>
+              <input id="sliderF" type="range" min="0.2" max="3.0" step="0.05" value="1.00" class="w-full slider-violet">
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="numG" class="text-slate-400">補正位相 <strong class="font-mono text-rose-300">G</strong> [rad]</label>
+                <input id="numG" type="number" min="0.0" max="1.5708" step="0.01" value="1.5708"
+                  class="w-16 text-right font-mono text-xs font-bold bg-slate-950 text-rose-300 border border-slate-700 rounded px-1.5 py-0.5">
+              </div>
+              <input id="sliderG" type="range" min="0.0" max="1.5708" step="0.01" value="1.5708" class="w-full">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: MAIN READOUT DISPLAY & CHARTS -->
+      <section class="lg:col-span-7 space-y-6">
+
+        <!-- PRIMARY OUTPUT CARDS (J, W_phys, E) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- CARD 1: INTERFERENCE J & PHYSICAL ENERGY W_phys -->
+          <div class="arcane-card arcane-card-highlight rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-amber-500/10 blur-xl pointer-events-none"></div>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  非術物体への干渉量 J
+                </span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  J = H · (A_out)^n
+                </span>
+              </div>
+
+              <div class="flex items-baseline gap-2.5 pt-1">
+                <span id="outJ" class="text-3xl sm:text-4xl font-mono font-extrabold text-white tracking-tight">1.000</span>
+                <span class="text-lg font-mono font-bold text-amber-400">Es</span>
+                <span id="outJRatio" class="ml-auto text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                  標準比 ×1.00
+                </span>
+              </div>
+
+              <!-- Physical Energy Equivalent (Rienstica's Law) -->
+              <div class="p-3 rounded-xl bg-slate-950/80 border border-amber-500/30 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400 font-medium">現実物理エネルギー換算 (<span class="font-mono text-amber-300">L_R = 3.683</span>)</span>
+                  <span id="outJoulesRaw" class="font-mono text-[11px] text-slate-400">3,683 J</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <span id="outWphys" class="text-2xl font-mono font-bold text-amber-300">3.683</span>
+                  <span id="outWphysUnit" class="text-sm font-mono font-semibold text-amber-400/90">kJ</span>
+                </div>
+                <div id="outPhysicalScaleDesc" class="text-xs text-amber-200/90 pt-1 border-t border-slate-800/90 flex items-center gap-1.5">
+                  <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                  <span>大口径小銃弾（7.62mm弾）の運動エネルギー相当</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex justify-between text-[11px] font-mono text-slate-400">
+              <span>標準状態(n=1): <strong id="outJStd" class="text-slate-200">1.000 Es</strong> (<span id="outWStd">3.68 kJ</span>)</span>
+              <span>飽和上限 J_max: <strong id="outJMax" class="text-slate-200">6.283 Es</strong></span>
+            </div>
+          </div>
+
+          <!-- CARD 2: ARCANE ENERGY E (SPATIAL INTEGRAL) -->
+          <div class="arcane-card arcane-card-highlight rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-cyan-500/10 blur-xl pointer-events-none"></div>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                  魔術エネルギー E (術衝突力)
+                </span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  E = ∫J dA = H/(n+1)·A^(n+1)
+                </span>
+              </div>
+
+              <div class="flex items-baseline gap-2.5 pt-1">
+                <span id="outE" class="text-3xl sm:text-4xl font-mono font-extrabold text-white tracking-tight">0.500</span>
+                <span class="text-lg font-mono font-bold text-cyan-400">R</span>
+                <span id="outERatio" class="ml-auto text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                  標準比 ×1.00
+                </span>
+              </div>
+
+              <!-- Integral & Saturation Progress Box -->
+              <div class="p-3 rounded-xl bg-slate-950/80 border border-cyan-500/30 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400">空間飽和上限 <span class="font-mono text-cyan-300">E_max</span> に対する充填率</span>
+                  <span id="outESatPercent" class="font-mono font-bold text-cyan-300">2.53%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div id="barESat" class="h-full bg-gradient-to-r from-cyan-500 to-sky-300 transition-all duration-150" style="width: 2.53%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-mono text-slate-400 pt-0.5">
+                  <span id="outIntegralFormula">E = (1.00 / 2.00) × (1.000)^2.00</span>
+                  <span>E_max = <strong id="outEMax" class="text-cyan-200">19.739 R</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex justify-between text-[11px] font-mono text-slate-400">
+              <span>標準状態(n=1): <strong id="outEStd" class="text-slate-200">0.500 R</strong></span>
+              <span>単位次元: <strong class="text-cyan-300">[R] = [Es · S]</strong></span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SECONDARY CARDS: K, DAMAGE D, COST C, OPTIMAL A* -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+          <!-- Materialization K & Damage D -->
+          <div class="arcane-card rounded-xl p-4 space-y-2 border-l-4 border-l-rose-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-rose-300">対人威力 D &amp; 実体化 K</span>
+              <span id="outKBadge" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                K = 99.81%
+              </span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="outD" class="text-2xl font-mono font-bold text-white">0.998</span>
+              <span class="text-sm font-mono font-bold text-rose-400">T</span>
+              <span class="text-[11px] text-slate-400 ml-auto font-mono">K=1 − e^(−τA^(n+1))</span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono flex justify-between pt-1 border-t border-slate-800">
+              <span>標準K(n=1): <strong id="outKStd" class="text-slate-300">99.81%</strong></span>
+              <span>D/E比: <strong id="outDERatio" class="text-rose-300">2.00</strong></span>
+            </div>
+          </div>
+
+          <!-- Activation Cost C & Efficiencies -->
+          <div class="arcane-card rounded-xl p-4 space-y-2 border-l-4 border-l-violet-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-violet-300">発動コスト C &amp; 効率</span>
+              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                4乗過負荷則
+              </span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="outC" class="text-2xl font-mono font-bold text-white">1.001</span>
+              <span class="text-sm font-mono font-bold text-violet-400">Ar</span>
+              <span id="outDCRatio" class="text-[11px] text-slate-400 ml-auto font-mono">D/C: 1.00</span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono flex justify-between pt-1 border-t border-slate-800">
+              <span>相殺効率 E/C: <strong id="outECRatio" class="text-cyan-300">0.500 R/Ar</strong></span>
+              <span id="outECPercentOfMax" class="text-amber-300">(極大の 31%)</span>
+            </div>
+          </div>
+
+          <!-- Spatial Optimal Mana A* -->
+          <div class="arcane-card rounded-xl p-4 space-y-2 border-l-4 border-l-emerald-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-300">現在空間の E/C 極大点 A*</span>
+              <span id="outOptDegreeLabel" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                3度0分相当
+              </span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-xs font-mono text-slate-400">A_in*:</span>
+              <span id="outOptAin" class="text-xl font-mono font-bold text-white">4.202</span>
+              <span class="text-xs font-mono text-emerald-400">S</span>
+              <span class="text-[11px] text-slate-400 ml-auto font-mono">A_out*: <strong id="outOptAout" class="text-slate-200">4.013</strong>S</span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono flex justify-between pt-1 border-t border-slate-800">
+              <span>最適過負荷: <strong id="outOptOverload" class="text-emerald-300">×1.200</strong></span>
+              <span>極大 E/C: <strong id="outOptECMax" class="text-emerald-300">1.598</strong></span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- INTERACTIVE GRAPH VISUALIZATION PANEL -->
+        <div class="arcane-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-tab="integral" class="chart-tab text-xs font-semibold px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">
+                ① 空間積分グラフ: J(A_out) と面積 E
+              </button>
+              <button type="button" data-tab="efficiency" class="chart-tab text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
+                ② 効率曲線: E/C 極大推移 &amp; D/C
+              </button>
+              <button type="button" data-tab="materialization" class="chart-tab text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
+                ③ 極小領域解析: 実体化係数 K &amp; D/E比
+              </button>
+            </div>
+            <span class="text-[11px] text-slate-400 font-mono">※グラフ上をクリック/ドラッグで魔力量Aを直接操作可能</span>
+          </div>
+
+          <div class="relative w-full h-72 sm:h-80 bg-slate-950/90 rounded-xl border border-slate-800/90 overflow-hidden">
+            <canvas id="eriCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+          </div>
+
+          <div id="chartCaption" class="text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2 px-1">
+            <span>実線(琥珀): 干渉量曲線 <code class="text-amber-300 font-mono">J = H·A_out^n</code> ／ 塗潰し面積(青緑): 魔術エネルギー <code class="text-cyan-300 font-mono">E = ∫J dA_out</code> ／ 破線: 標準状態 (<code class="font-mono">n=1.0</code>)</span>
+            <span id="limDEReadout" class="font-mono text-[11px] text-slate-400">lim(A→0) D/E = 4.623</span>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- SECTION 2: INVERSION & SPATIAL DIAGNOSTICS TOOLS (要綱⑥) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Mode A: Energy / Remnant Inversion (E -> Aout, Ain, D, C_neg) -->
+      <div class="arcane-card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400">INVERSION PROTOCOL A (要綱⑥)</span>
+            <h3 class="text-sm font-bold text-white">エネルギー・衝突残滓からの魔力量逆算 (<span class="font-mono text-cyan-300">E → A_out, A_in, D, C_neg</span>)</h3>
+          </div>
+          <button type="button" id="btnApplyRemnantToMain" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 transition">
+            メインへ反映 ↑
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-400 leading-relaxed">
+          現在の空間干渉係数 <strong class="font-mono text-amber-300" id="invLabelN">n = 1.00</strong>・術師固定値 <strong class="font-mono text-emerald-300" id="invLabelH">H = 1.00</strong> において、観測されたエネルギー（または衝突後の残滓 <span class="font-mono">E_rem</span>）から出力・入力魔力量、貫通ダメージ、および否定法（<span class="font-mono">Noi</span>）による消去コストを逆算します。
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+          <label for="inputInvE" class="text-xs font-semibold text-slate-200">
+            対象エネルギー <span class="font-mono text-cyan-300">E</span> [R]:
+          </label>
+          <input id="inputInvE" type="number" min="0.001" max="500" step="0.05" value="2.625"
+            class="w-28 text-right font-mono text-sm font-bold bg-slate-950 text-cyan-300 border border-cyan-500/40 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+
+          <div class="flex items-center gap-1.5 ml-auto flex-wrap">
+            <span class="text-[11px] text-slate-400">例:</span>
+            <button type="button" data-inve="0.500" class="preset-inve text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">0.50R (1度)</button>
+            <button type="button" data-inve="2.625" class="preset-inve text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">2.625R (4度vs3度同属)</button>
+            <button type="button" data-inve="8.050" class="preset-inve text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">8.05R (3度)</button>
+            <button type="button" data-inve="13.300" class="preset-inve text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">13.30R (4度)</button>
+          </div>
+        </div>
+
+        <div id="invEWarning" class="hidden text-xs font-mono p-2.5 rounded-lg bg-rose-950/80 border border-rose-500/50 text-rose-300">
+          ⚠️ 入力されたエネルギー E が現在空間の飽和上限 E_max を超えているため、実数解（A_in）が存在しません。
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[11px] text-slate-400">逆算出力 <span class="font-mono text-sky-300">A_out</span></div>
+            <div id="resInvAout" class="text-lg font-mono font-bold text-white mt-0.5">2.291 <span class="text-xs text-sky-400">S</span></div>
+            <div class="text-[10px] font-mono text-slate-500">((n+1)E/H)^(1/(n+1))</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[11px] text-slate-400">等価入力 <span class="font-mono text-cyan-300">A_in</span></div>
+            <div id="resInvAin" class="text-lg font-mono font-bold text-white mt-0.5">2.301 <span class="text-xs text-cyan-400">S</span></div>
+            <div id="resInvDeg" class="text-[10px] font-mono text-cyan-400/80">2度0分相当</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[11px] text-slate-400">貫通威力 <span class="font-mono text-rose-300">D_rem</span></div>
+            <div id="resInvD" class="text-lg font-mono font-bold text-white mt-0.5">3.64 <span class="text-xs text-rose-400">T</span></div>
+            <div id="resInvJ" class="text-[10px] font-mono text-amber-400/80">干渉: 2.29 Es</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[11px] text-slate-400">否定コスト <span class="font-mono text-violet-300">C_neg</span></div>
+            <div id="resInvCneg" class="text-lg font-mono font-bold text-white mt-0.5">3.24 <span class="text-xs text-violet-400">Ar</span></div>
+            <div id="resInvTrem" class="text-[10px] font-mono text-slate-500">基準 T: 2.34 Ar</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode B: Spatial Interference Coefficient Diagnosis (Aout, E -> n via Lambert W) -->
+      <div class="arcane-card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400">SPATIAL DIAGNOSTIC PROTOCOL B (ランベルトW逆算)</span>
+            <h3 class="text-sm font-bold text-white">観測魔力・エネルギーからの干渉係数逆算 (<span class="font-mono text-amber-300">A_out, E → n</span>)</h3>
+          </div>
+          <button type="button" id="btnSet1stDegreeObs" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition">
+            ★1度観測術 (A_out=1.0S) セット
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-400 leading-relaxed">
+          未知の結界空間において放った術の <strong class="font-mono text-sky-300">A_out</strong> と観測された <strong class="font-mono text-cyan-300">E</strong> から、ランベルトの <span class="font-mono">W</span> 関数（または1度特異点解 <span class="font-mono">n = H/E − 1</span>）を用いて空間の干渉係数 <strong class="font-mono text-amber-300">n</strong> を特定します。
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputDiagAout" class="text-xs text-slate-300">観測出力 <strong class="font-mono text-sky-300">A_out</strong> [S]:</label>
+            <input id="inputDiagAout" type="number" min="0.1" max="6.28" step="0.001" value="1.000"
+              class="w-24 text-right font-mono text-sm font-bold bg-slate-950 text-sky-300 border border-sky-500/40 rounded-lg px-2 py-1">
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputDiagE" class="text-xs text-slate-300">観測力 <strong class="font-mono text-cyan-300">E</strong> [R]:</label>
+            <input id="inputDiagE" type="number" min="0.001" max="500" step="0.01" value="0.3333"
+              class="w-24 text-right font-mono text-sm font-bold bg-slate-950 text-cyan-300 border border-cyan-500/40 rounded-lg px-2 py-1">
+          </div>
+        </div>
+
+        <div id="diagResultContainer" class="p-3.5 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="diagMethodBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              特異点初等代数解: n = H/E − 1
+            </span>
+            <button type="button" id="btnApplyDiagN" class="text-xs font-mono px-3 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">
+              診断された n をシミュレータに適用
+            </button>
+          </div>
+
+          <div class="flex items-baseline gap-4 pt-1">
+            <div>
+              <span class="text-xs text-slate-400 block">特定された空間干渉係数</span>
+              <span id="resDiagNPrimary" class="text-2xl font-mono font-extrabold text-amber-300">n = 2.000</span>
+            </div>
+            <div id="resDiagNSecondaryBox" class="hidden border-l border-slate-800 pl-4">
+              <span class="text-[11px] text-slate-400 block">別分枝解 (W_0 / W_-1)</span>
+              <span id="resDiagNSecondary" class="text-sm font-mono font-semibold text-slate-300">n = 0.234</span>
+            </div>
+          </div>
+
+          <div id="diagFormulaDetail" class="text-[11px] font-mono text-slate-400 pt-1 border-t border-slate-800/80">
+            1度0分 (A_out = 1.000 S) のため対数項 ln(1)=0 が消滅し、H/E − 1 = 1.00 / 0.3333 − 1 = 2.000 と即座に確定します。
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SECTION 3: DYNAMIC REFERENCE TABLE ACROSS DEGREES -->
+    <section class="arcane-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400">REALTIME DEGREE MATRIX</span>
+          <h3 class="text-base font-bold text-white">
+            現在の空間設定 (<span id="tableHeaderParams" class="font-mono text-amber-300">n = 1.00, H = 1.00, F = 1.00</span>) における度数別 ERI 比較一覧表
+          </h3>
+        </div>
+        <span class="text-xs text-slate-400">※行をクリックするとその度数をシミュレータにセットします</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead>
+            <tr class="border-b border-slate-700 text-slate-300 bg-slate-900/90">
+              <th class="py-2.5 px-3 font-sans font-semibold">度数区分</th>
+              <th class="py-2.5 px-3 text-right">入力 A_in [S]</th>
+              <th class="py-2.5 px-3 text-right">出力 A_out [S]</th>
+              <th class="py-2.5 px-3 text-right">実体化 K</th>
+              <th class="py-2.5 px-3 text-right text-amber-300">干渉量 J [Es]</th>
+              <th class="py-2.5 px-3 text-right text-amber-400">物理熱量 [kJ]</th>
+              <th class="py-2.5 px-3 text-right text-cyan-300">力 E [R]</th>
+              <th class="py-2.5 px-3 text-right text-rose-300">威力 D [T]</th>
+              <th class="py-2.5 px-3 text-right text-violet-300">コスト C [Ar]</th>
+              <th class="py-2.5 px-3 text-right text-emerald-300">効率 E/C</th>
+            </tr>
+          </thead>
+          <tbody id="degreeComparisonBody" class="divide-y divide-slate-800/80">
+            <!-- Dynamically populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. FUNDAMENTAL CONSTANTS (ERI THEORY & TRUE CDE THEORY)
+      // =========================================================================
+      const TAU = 2 * Math.PI; // 完全円環定数 τ ≈ 6.283185307179586
+      const L_RIENSTICA = 3.683; // ライエンスティカ定数 1 Es = 3.683 kJ
+
+      // Application State
+      const state = {
+        n: 1.00,
+        H: 1.00,
+        Ain: 1.000,
+        Aout: 1.000 / Math.pow(1 + Math.pow(1.000 / TAU, 4), 0.25),
+        F: 1.00,
+        G: Math.PI / 2,
+        activeTab: 'integral',
+        invE: 2.625,
+        diagAout: 1.000,
+        diagE: 0.3333,
+        diagnosedN: 2.000
+      };
+
+      // =========================================================================
+      // 2. CORE MATHEMATICAL FUNCTIONS
+      // =========================================================================
+      function calcAoutFromAin(ain) {
+        if (ain <= 0) return 0;
+        return ain / Math.pow(1 + Math.pow(ain / TAU, 4), 0.25);
+      }
+
+      function calcAinFromAout(aout) {
+        if (aout <= 0) return 0;
+        const clamped = Math.min(aout, TAU - 1e-5);
+        return clamped / Math.pow(1 - Math.pow(clamped / TAU, 4), 0.25);
+      }
+
+      function calcInterferenceJ(aout, n, H) {
+        if (aout <= 0) return 0;
+        return H * Math.pow(aout, n);
+      }
+
+      function calcEnergyE(aout, n, H) {
+        if (aout <= 0) return 0;
+        return (H / (n + 1)) * Math.pow(aout, n + 1);
+      }
+
+      function calcMaterializationK(aout, n) {
+        if (aout <= 0) return 0;
+        return 1 - Math.exp(-TAU * Math.pow(aout, n + 1));
+      }
+
+      function calcDamageD(aout, n, G) {
+        if (aout <= 0) return 0;
+        const K = calcMaterializationK(aout, n);
+        return K * Math.exp(aout - 1) * Math.sin(G);
+      }
+
+      function calcCostC(ain, F) {
+        if (ain <= 0) return 0;
+        return ain * F * (1 + Math.pow(ain / TAU, 4));
+      }
+
+      function calcOptimalAin(n) {
+        return TAU * Math.pow(n / 5, 0.25);
+      }
+
+      function calcOptimalAout(n) {
+        return TAU * Math.pow(n / (n + 5), 0.25);
+      }
+
+      // Lambert W Function (Principal branch W_0 and lower branch W_-1 using Halley's method)
+      function lambertW0(x) {
+        const minX = -1 / Math.E;
+        if (x < minX - 1e-12) return NaN;
+        if (Math.abs(x - minX) <= 1e-12) return -1;
+        if (Math.abs(x) < 1e-12) return 0;
+
+        let w;
+        if (x < -0.1) {
+          const p = Math.sqrt(2 * (Math.E * x + 1));
+          w = -1 + p - (p * p) / 3;
+        } else if (x < 1.5) {
+          w = x / (1 + x * 0.5);
+        } else {
+          const l1 = Math.log(x);
+          const l2 = Math.log(l1);
+          w = l1 - l2 + l2 / l1;
+        }
+
+        for (let i = 0; i < 35; i++) {
+          const ew = Math.exp(w);
+          const wew = w * ew;
+          const f = wew - x;
+          if (Math.abs(f) <= 1e-13 * (1 + Math.abs(x))) break;
+          const denom = ew * (w + 1) - ((w + 2) * f) / (2 * w + 2);
+          if (Math.abs(denom) < 1e-15) break;
+          w -= f / denom;
+        }
+        return w;
+      }
+
+      function lambertWm1(x) {
+        const minX = -1 / Math.E;
+        if (x < minX - 1e-12 || x >= 0) return NaN;
+        if (Math.abs(x - minX) <= 1e-12) return -1;
+
+        let w;
+        if (x > -0.25) {
+          const l1 = Math.log(-x);
+          const l2 = Math.log(-l1);
+          w = l1 - l2 + l2 / l1;
+        } else {
+          const p = -Math.sqrt(2 * (Math.E * x + 1));
+          w = -1 + p - (p * p) / 3;
+        }
+
+        for (let i = 0; i < 35; i++) {
+          const ew = Math.exp(w);
+          const wew = w * ew;
+          const f = wew - x;
+          if (Math.abs(f) <= 1e-13 * (1 + Math.abs(x))) break;
+          const denom = ew * (w + 1) - ((w + 2) * f) / (2 * w + 2);
+          if (Math.abs(denom) < 1e-15) break;
+          w -= f / denom;
+        }
+        return w;
+      }
+
+      // Helper: Identify Closest Sub-Degree Name from Ain
+      const SUB_DEGREES = [
+        { ain: 0.250, label: '0度1分 (Aro miles)' },
+        { ain: 0.500, label: '0度2分 (Aro istia)' },
+        { ain: 0.750, label: '0度3分 (Aro lomta)' },
+        { ain: 1.000, label: '1度0分 (Arith / 観測・牽制)' },
+        { ain: 1.375, label: '1度1分 (Arith miles)' },
+        { ain: 1.750, label: '1度2分 (Arith istia)' },
+        { ain: 2.125, label: '1度3分 (Aramos ozete)' },
+        { ain: 2.500, label: '2度0分 (Aramos / 制圧)' },
+        { ain: 2.925, label: '2度1分 (Aramos miles)' },
+        { ain: 3.350, label: '2度2分 (Aramos istia)' },
+        { ain: 3.775, label: '2度3分 (Areze ozete)' },
+        { ain: 4.200, label: '3度0分 (Areze / 相殺盾)' },
+        { ain: 4.650, label: '3度1分 (Areze miles)' },
+        { ain: 5.100, label: '3度2分 (Areze istia)' },
+        { ain: 5.550, label: '3度3分 (Ary_Tellen ozete)' },
+        { ain: 6.000, label: '4度0分 (Ary_Tellen / 必殺刃)' },
+        { ain: 6.500, label: '4度1分 (Ary_Tellen miles)' },
+        { ain: 7.000, label: '4度2分 (Ary_Tellen istia)' },
+        { ain: 7.500, label: '4度3分 (Selodis ozete)' },
+        { ain: 8.000, label: '5度0分 (Selodis / 過負荷)' },
+        { ain: 10.000, label: '6度0分 (Majaria)' }
+      ];
+
+      function getDegreeLabel(ain) {
+        let best = SUB_DEGREES[0];
+        let minDiff = Math.abs(ain - best.ain);
+        for (const item of SUB_DEGREES) {
+          const d = Math.abs(ain - item.ain);
+          if (d < minDiff) {
+            minDiff = d;
+            best = item;
+          }
+        }
+        if (minDiff < 0.03) return best.label;
+        return `約 ${best.label.split(' ')[0]} 相当`;
+      }
+
+      function getPhysicalDestructionFlavor(kJ) {
+        if (kJ < 0.3) return '投石・エアガン〜軽微な物理衝撃波';
+        if (kJ < 1.2) return '大型ハンマーの全力殴打・拳銃強装弾相当';
+        if (kJ < 5.0) return '大口径小銃弾（7.62mmフルサイズ弾）の運動エネルギー相当';
+        if (kJ < 12.0) return '対物狙撃銃（.50 BMG弾）の直撃・小型車の衝突相当';
+        if (kJ < 30.0) return '20〜25mm機関砲弾の直撃・乗用車の激突エネルギー相当';
+        if (kJ < 75.0) return '軽装甲車の機関砲・小型榴弾の炸裂（石壁・遮蔽物粉砕）';
+        if (kJ < 250.0) return '戦車砲の直撃・重榴弾級（石造家屋・城門を一撃で粉砕）';
+        if (kJ < 1000.0) return '重攻城兵器・大型航空爆弾級（要塞防壁・地形構造の破壊）';
+        return '戦略級質量兵器・天災規模の空間物理崩壊エネルギー';
+      }
+
+      function formatDynamicNumber(val) {
+        if (!isFinite(val)) return '∞';
+        if (val === 0) return '0.000';
+        const abs = Math.abs(val);
+        if (abs >= 10000) return val.toExponential(3);
+        if (abs >= 100) return val.toFixed(2);
+        if (abs >= 1) return val.toFixed(3);
+        return val.toFixed(4);
+      }
+
+      // =========================================================================
+      // 3. DOM ELEMENTS BINDING
+      // =========================================================================
+      const el = {
+        numN: document.getElementById('numN'),
+        sliderN: document.getElementById('sliderN'),
+        numH: document.getElementById('numH'),
+        sliderH: document.getElementById('sliderH'),
+        numAin: document.getElementById('numAin'),
+        sliderAin: document.getElementById('sliderAin'),
+        numAout: document.getElementById('numAout'),
+        sliderAout: document.getElementById('sliderAout'),
+        numF: document.getElementById('numF'),
+        sliderF: document.getElementById('sliderF'),
+        numG: document.getElementById('numG'),
+        sliderG: document.getElementById('sliderG'),
+
+        currentSpaceBadge: document.getElementById('currentSpaceBadge'),
+        nExponentLabel: document.getElementById('nExponentLabel'),
+        degreeNameBadge: document.getElementById('degreeNameBadge'),
+        saturationLossText: document.getElementById('saturationLossText'),
+        overloadFactorText: document.getElementById('overloadFactorText'),
+        sinGReadout: document.getElementById('sinGReadout'),
+
+        outJ: document.getElementById('outJ'),
+        outJRatio: document.getElementById('outJRatio'),
+        outJoulesRaw: document.getElementById('outJoulesRaw'),
+        outWphys: document.getElementById('outWphys'),
+        outWphysUnit: document.getElementById('outWphysUnit'),
+        outPhysicalScaleDesc: document.getElementById('outPhysicalScaleDesc'),
+        outJStd: document.getElementById('outJStd'),
+        outWStd: document.getElementById('outWStd'),
+        outJMax: document.getElementById('outJMax'),
+
+        outE: document.getElementById('outE'),
+        outERatio: document.getElementById('outERatio'),
+        outESatPercent: document.getElementById('outESatPercent'),
+        barESat: document.getElementById('barESat'),
+        outIntegralFormula: document.getElementById('outIntegralFormula'),
+        outEMax: document.getElementById('outEMax'),
+        outEStd: document.getElementById('outEStd'),
+
+        outKBadge: document.getElementById('outKBadge'),
+        outD: document.getElementById('outD'),
+        outKStd: document.getElementById('outKStd'),
+        outDERatio: document.getElementById('outDERatio'),
+
+        outC: document.getElementById('outC'),
+        outDCRatio: document.getElementById('outDCRatio'),
+        outECRatio: document.getElementById('outECRatio'),
+        outECPercentOfMax: document.getElementById('outECPercentOfMax'),
+
+        outOptDegreeLabel: document.getElementById('outOptDegreeLabel'),
+        outOptAin: document.getElementById('outOptAin'),
+        outOptAout: document.getElementById('outOptAout'),
+        outOptOverload: document.getElementById('outOptOverload'),
+        outOptECMax: document.getElementById('outOptECMax'),
+
+        eriCanvas: document.getElementById('eriCanvas'),
+        chartCaption: document.getElementById('chartCaption'),
+        limDEReadout: document.getElementById('limDEReadout'),
+
+        // Inversion Mode A
+        invLabelN: document.getElementById('invLabelN'),
+        invLabelH: document.getElementById('invLabelH'),
+        inputInvE: document.getElementById('inputInvE'),
+        invEWarning: document.getElementById('invEWarning'),
+        resInvAout: document.getElementById('resInvAout'),
+        resInvAin: document.getElementById('resInvAin'),
+        resInvDeg: document.getElementById('resInvDeg'),
+        resInvD: document.getElementById('resInvD'),
+        resInvJ: document.getElementById('resInvJ'),
+        resInvCneg: document.getElementById('resInvCneg'),
+        resInvTrem: document.getElementById('resInvTrem'),
+
+        // Diagnostics Mode B
+        inputDiagAout: document.getElementById('inputDiagAout'),
+        inputDiagE: document.getElementById('inputDiagE'),
+        diagMethodBadge: document.getElementById('diagMethodBadge'),
+        resDiagNPrimary: document.getElementById('resDiagNPrimary'),
+        resDiagNSecondaryBox: document.getElementById('resDiagNSecondaryBox'),
+        resDiagNSecondary: document.getElementById('resDiagNSecondary'),
+        diagFormulaDetail: document.getElementById('diagFormulaDetail'),
+
+        // Table
+        tableHeaderParams: document.getElementById('tableHeaderParams'),
+        degreeComparisonBody: document.getElementById('degreeComparisonBody')
+      };
+
+      // =========================================================================
+      // 4. UPDATE & RENDER PIPELINE
+      // =========================================================================
+      function updateAll() {
+        const { n, H, Ain, Aout, F, G } = state;
+
+        // 1. Main Readouts
+        const J = calcInterferenceJ(Aout, n, H);
+        const JStd = calcInterferenceJ(Aout, 1.0, H);
+        const JMax = calcInterferenceJ(TAU, n, H);
+        const Wphys_kJ = L_RIENSTICA * J;
+        const WStd_kJ = L_RIENSTICA * JStd;
+
+        const E = calcEnergyE(Aout, n, H);
+        const EStd = calcEnergyE(Aout, 1.0, H);
+        const EMax = calcEnergyE(TAU, n, H);
+        const ESatRatio = EMax > 0 ? Math.min(100, (E / EMax) * 100) : 0;
+
+        const K = calcMaterializationK(Aout, n);
+        const KStd = calcMaterializationK(Aout, 1.0);
+        const D = calcDamageD(Aout, n, G);
+        const C = calcCostC(Ain, F);
+
+        const EC = C > 0 ? E / C : 0;
+        const DC = C > 0 ? D / C : 0;
+        const DE = E > 0 ? D / E : 0;
+
+        // Optimal values for current n
+        const optAin = calcOptimalAin(n);
+        const optAout = calcOptimalAout(n);
+        const optOverload = 1 + n / 5;
+        const optE = calcEnergyE(optAout, n, H);
+        const optC = calcCostC(optAin, F);
+        const optECMax = optC > 0 ? optE / optC : 0;
+
+        // Space Badge
+        if (Math.abs(n - 1.0) < 0.005) {
+          el.currentSpaceBadge.textContent = '一般状態・標準空間 (n = 1.00)';
+          el.currentSpaceBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        } else if (n < 1.0) {
+          el.currentSpaceBadge.textContent = `低干渉・透過空間 (n = ${n.toFixed(2)})`;
+          el.currentSpaceBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30';
+        } else {
+          el.currentSpaceBadge.textContent = `高干渉・物理強化空間 (n = ${n.toFixed(2)})`;
+          el.currentSpaceBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+
+        el.nExponentLabel.textContent = `J ∝ A^${n.toFixed(2)} / E ∝ A^${(n + 1).toFixed(2)}`;
+        el.degreeNameBadge.textContent = getDegreeLabel(Ain);
+
+        const satLoss = Ain > 0 ? (1 - Aout / Ain) * 100 : 0;
+        const overloadMult = 1 + Math.pow(Ain / TAU, 4);
+        el.saturationLossText.textContent = `空間減衰率: ${satLoss.toFixed(2)}%`;
+        el.overloadFactorText.textContent = `過負荷倍率: ×${overloadMult.toFixed(3)}`;
+        el.sinGReadout.textContent = `sin G = ${Math.sin(G).toFixed(3)}`;
+
+        // Card 1: J & W_phys
+        el.outJ.textContent = formatDynamicNumber(J);
+        const jRatio = JStd > 0 ? J / JStd : 1;
+        el.outJRatio.textContent = `標準比 ×${jRatio >= 100 ? jRatio.toFixed(1) : jRatio.toFixed(2)}`;
+
+        const joules = Wphys_kJ * 1000;
+        el.outJoulesRaw.textContent = `${Math.round(joules).toLocaleString()} J`;
+        if (Wphys_kJ >= 1000) {
+          el.outWphys.textContent = (Wphys_kJ / 1000).toFixed(3);
+          el.outWphysUnit.textContent = 'MJ (メガジュール)';
+        } else {
+          el.outWphys.textContent = formatDynamicNumber(Wphys_kJ);
+          el.outWphysUnit.textContent = 'kJ (キロジュール)';
+        }
+        el.outPhysicalScaleDesc.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span><span>${getPhysicalDestructionFlavor(Wphys_kJ)}</span>`;
+        el.outJStd.textContent = `${JStd.toFixed(3)} Es`;
+        el.outWStd.textContent = `${WStd_kJ.toFixed(2)} kJ`;
+        el.outJMax.textContent = `${formatDynamicNumber(JMax)} Es`;
+
+        // Card 2: E
+        el.outE.textContent = formatDynamicNumber(E);
+        const eRatio = EStd > 0 ? E / EStd : 1;
+        el.outERatio.textContent = `標準比 ×${eRatio >= 100 ? eRatio.toFixed(1) : eRatio.toFixed(2)}`;
+        el.outESatPercent.textContent = `${ESatRatio.toFixed(2)}%`;
+        el.barESat.style.width = `${Math.max(1, ESatRatio)}%`;
+        el.outIntegralFormula.textContent = `E = (${H.toFixed(2)} / ${(n + 1).toFixed(2)}) × (${Aout.toFixed(3)})^${(n + 1).toFixed(2)}`;
+        el.outEMax.textContent = `${formatDynamicNumber(EMax)} R`;
+        el.outEStd.textContent = `${EStd.toFixed(3)} R`;
+
+        // Card 3: K & D
+        el.outKBadge.textContent = `K = ${(K * 100).toFixed(2)}%`;
+        el.outD.textContent = formatDynamicNumber(D);
+        el.outKStd.textContent = `${(KStd * 100).toFixed(2)}%`;
+        el.outDERatio.textContent = formatDynamicNumber(DE);
+
+        // Card 4: C & Efficiencies
+        el.outC.textContent = formatDynamicNumber(C);
+        el.outDCRatio.textContent = `D/C: ${DC.toFixed(2)} T/Ar`;
+        el.outECRatio.textContent = `${formatDynamicNumber(EC)} R/Ar`;
+        const ecPct = optECMax > 0 ? (EC / optECMax) * 100 : 0;
+        el.outECPercentOfMax.textContent = `(極大の ${ecPct.toFixed(1)}%)`;
+
+        // Card 5: Optimal A*
+        el.outOptDegreeLabel.textContent = getDegreeLabel(optAin).split(' ')[0] + '付近';
+        el.outOptAin.textContent = optAin.toFixed(3);
+        el.outOptAout.textContent = optAout.toFixed(3);
+        el.outOptOverload.textContent = `×${optOverload.toFixed(3)}`;
+        el.outOptECMax.textContent = `${formatDynamicNumber(optECMax)} R/Ar`;
+
+        // Limit D/E at Aout -> 0
+        const limDE = ((n + 1) * TAU * Math.sin(G)) / (Math.E * H);
+        el.limDEReadout.textContent = `極小収束値 lim(A→0) D/E = ${limDE.toFixed(3)}`;
+
+        // Highlight active preset buttons
+        document.querySelectorAll('.preset-n').forEach(btn => {
+          const val = parseFloat(btn.dataset.n);
+          if (Math.abs(val - n) < 0.005) {
+            btn.className = 'preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-amber-500/25 border border-amber-400 text-amber-200 font-bold transition text-center';
+          } else {
+            btn.className = 'preset-n text-[11px] font-mono py-1 px-1.5 rounded bg-slate-800/90 hover:bg-amber-500/20 hover:border-amber-500/50 border border-slate-700 text-slate-300 transition text-center';
+          }
+        });
+
+        document.querySelectorAll('.preset-a').forEach(btn => {
+          const val = parseFloat(btn.dataset.ain);
+          if (Math.abs(val - Ain) < 0.01) {
+            btn.classList.add('bg-cyan-500/25', 'border-cyan-400', 'text-cyan-200', 'font-bold');
+            btn.classList.remove('bg-slate-800/80', 'border-slate-700/80');
+          } else {
+            btn.classList.remove('bg-cyan-500/25', 'border-cyan-400', 'font-bold');
+            btn.classList.add('bg-slate-800/80', 'border-slate-700/80');
+          }
+        });
+
+        // Update Sub-tools & Table & Chart
+        updateInversionTool();
+        updateDiagnosticTool();
+        renderComparisonTable();
+        drawActiveChart();
+      }
+
+      // =========================================================================
+      // 5. SUB-TOOLS: INVERSION (MODE A) & LAMBERT W DIAGNOSTICS (MODE B)
+      // =========================================================================
+      function updateInversionTool() {
+        const { n, H, F, G, invE } = state;
+        el.invLabelN.textContent = `n = ${n.toFixed(2)}`;
+        el.invLabelH.textContent = `H = ${H.toFixed(2)}`;
+
+        const EMax = calcEnergyE(TAU, n, H);
+        const aoutRem = Math.pow(((n + 1) * invE) / H, 1 / (n + 1));
+
+        if (invE >= EMax || aoutRem >= TAU) {
+          el.invEWarning.classList.remove('hidden');
+          el.resInvAout.innerHTML = `${aoutRem.toFixed(3)} <span class="text-xs text-rose-400">S (≥τ)</span>`;
+          el.resInvAin.innerHTML = `∞ <span class="text-xs text-rose-400">S</span>`;
+          el.resInvDeg.textContent = '空間飽和超過 (解なし)';
+          const dRem = calcDamageD(Math.min(aoutRem, TAU), n, G);
+          el.resInvD.innerHTML = `${formatDynamicNumber(dRem)} <span class="text-xs text-rose-400">T</span>`;
+          el.resInvJ.textContent = `干渉: ${formatDynamicNumber(calcInterferenceJ(aoutRem, n, H))} Es`;
+          el.resInvCneg.innerHTML = `∞ <span class="text-xs text-violet-400">Ar</span>`;
+          el.resInvTrem.textContent = `基準 T: ∞ Ar`;
+          return;
+        }
+
+        el.invEWarning.classList.add('hidden');
+        const ainRem = calcAinFromAout(aoutRem);
+        const dRem = calcDamageD(aoutRem, n, G);
+        const jRem = calcInterferenceJ(aoutRem, n, H);
+        const tRem = calcCostC(ainRem, F);
+        const cNeg = (1 + ainRem / 6) * tRem;
+
+        el.resInvAout.innerHTML = `${aoutRem.toFixed(3)} <span class="text-xs text-sky-400">S</span>`;
+        el.resInvAin.innerHTML = `${ainRem.toFixed(3)} <span class="text-xs text-cyan-400">S</span>`;
+        el.resInvDeg.textContent = getDegreeLabel(ainRem).split(' ')[0] + '相当';
+        el.resInvD.innerHTML = `${formatDynamicNumber(dRem)} <span class="text-xs text-rose-400">T</span>`;
+        el.resInvJ.textContent = `干渉: ${formatDynamicNumber(jRem)} Es`;
+        el.resInvCneg.innerHTML = `${formatDynamicNumber(cNeg)} <span class="text-xs text-violet-400">Ar</span>`;
+        el.resInvTrem.textContent = `基準 T: ${formatDynamicNumber(tRem)} Ar`;
+      }
+
+      function updateDiagnosticTool() {
+        const { H, diagAout, diagE } = state;
+
+        if (diagAout <= 0 || diagE <= 0) {
+          el.resDiagNPrimary.textContent = '入力エラー';
+          return;
+        }
+
+        // Case 1: Singularity at 1st Degree (A_out = 1.000 S)
+        if (Math.abs(diagAout - 1.0) < 1e-4) {
+          const nExact = H / diagE - 1;
+          state.diagnosedN = nExact;
+          el.diagMethodBadge.textContent = '特異点初等代数解 (1度観測術): n = H/E − 1';
+          el.resDiagNSecondaryBox.classList.add('hidden');
+
+          if (nExact > 0) {
+            el.resDiagNPrimary.textContent = `n = ${nExact.toFixed(4)}`;
+            el.resDiagNPrimary.className = 'text-2xl font-mono font-extrabold text-amber-300';
+            el.diagFormulaDetail.textContent = `A_out = 1.000 S のため対数項が消滅し、n = ${H.toFixed(2)} / ${diagE.toFixed(4)} − 1 = ${nExact.toFixed(4)} と一意に確定します。`;
+          } else {
+            el.resDiagNPrimary.textContent = `n = ${nExact.toFixed(4)} (定義域外 n≤0)`;
+            el.resDiagNPrimary.className = 'text-xl font-mono font-bold text-rose-400';
+            el.diagFormulaDetail.textContent = `n > 0 となるためには、1度(A_out=1.0S)の観測エネルギー E が H (${H.toFixed(2)} R) 未満である必要があります。`;
+          }
+          return;
+        }
+
+        // Case 2: General Lambert W Solution for A_out != 1.0
+        const lnA = Math.log(diagAout);
+        const z = -(H * lnA) / diagE;
+        const minZ = -1 / Math.E;
+
+        if (z < minZ - 1e-12) {
+          const minRequiredE = Math.E * H * Math.abs(lnA);
+          el.diagMethodBadge.textContent = 'ランベルトW関数: 実数解なし';
+          el.resDiagNPrimary.textContent = '解なし (E が最小閾値未満)';
+          el.resDiagNPrimary.className = 'text-xl font-mono font-bold text-rose-400';
+          el.resDiagNSecondaryBox.classList.add('hidden');
+          el.diagFormulaDetail.textContent = `A_out = ${diagAout.toFixed(3)} S のとき、実数解が存在する最小エネルギーは E_min = e·H·ln(A_out) = ${minRequiredE.toFixed(4)} R です。`;
+          return;
+        }
+
+        const w0 = lambertW0(z);
+        const wm1 = z < 0 ? lambertWm1(z) : NaN;
+
+        const nFromW0 = -w0 / lnA - 1;
+        const nFromWm1 = !isNaN(wm1) ? -wm1 / lnA - 1 : NaN;
+
+        if (diagAout < 1.0) {
+          // For A_out < 1, lnA < 0 => z > 0 => unique solution on W_0
+          state.diagnosedN = nFromW0;
+          el.diagMethodBadge.textContent = 'ランベルトW関数 主枝解 (W_0)';
+          el.resDiagNSecondaryBox.classList.add('hidden');
+          if (nFromW0 > 0) {
+            el.resDiagNPrimary.textContent = `n = ${nFromW0.toFixed(4)}`;
+            el.resDiagNPrimary.className = 'text-2xl font-mono font-extrabold text-amber-300';
+          } else {
+            el.resDiagNPrimary.textContent = `n = ${nFromW0.toFixed(4)} (n≤0)`;
+            el.resDiagNPrimary.className = 'text-xl font-mono font-bold text-rose-400';
+          }
+          el.diagFormulaDetail.textContent = `0度帯 (A_out < 1.0 S) のため引数 z = ${z.toFixed(4)} > 0 となり、主枝 W_0(z) = ${w0.toFixed(4)} から一意に逆算されます。`;
+        } else {
+          // For A_out > 1, lnA > 0 => z < 0 => both W_-1 (larger n) and W_0 (smaller n) exist
+          el.diagMethodBadge.textContent = 'ランベルトW関数 下部枝 W_-1 / 主枝 W_0';
+          const primaryN = !isNaN(nFromWm1) ? nFromWm1 : nFromW0;
+          state.diagnosedN = primaryN > 0 ? primaryN : nFromW0;
+
+          el.resDiagNPrimary.textContent = `n = ${primaryN.toFixed(4)} (W_-1)`;
+          el.resDiagNPrimary.className = 'text-2xl font-mono font-extrabold text-amber-300';
+
+          el.resDiagNSecondaryBox.classList.remove('hidden');
+          el.resDiagNSecondary.textContent = `n = ${nFromW0.toFixed(4)} (W_0)`;
+          el.diagFormulaDetail.textContent = `主力帯 (A_out > 1.0 S): 引数 z = ${z.toFixed(4)}。通常は高次解 W_-1 (n=${primaryN.toFixed(3)}) が空間の干渉係数に対応します。`;
+        }
+      }
+
+      // =========================================================================
+      // 6. DYNAMIC DEGREE COMPARISON TABLE
+      // =========================================================================
+      function renderComparisonTable() {
+        const { n, H, F, G } = state;
+        el.tableHeaderParams.textContent = `n = ${n.toFixed(2)}, H = ${H.toFixed(2)}, F = ${F.toFixed(2)}`;
+
+        const optAin = calcOptimalAin(n);
+        const rows = [
+          { name: '0度1分 (出力下限)', ain: 0.250, isOpt: false },
+          { name: '0度2分 (半実体化)', ain: 0.500, isOpt: false },
+          { name: '1度0分 (観測・牽制)', ain: 1.000, isOpt: false },
+          { name: '1度3分 (D/E極小帯)', ain: 2.125, isOpt: false },
+          { name: '2度0分 (非致死制圧)', ain: 2.500, isOpt: false },
+          { name: '3度0分 (標準相殺盾)', ain: 4.200, isOpt: false },
+          { name: '3度2分 (高干渉盾)', ain: 5.100, isOpt: false },
+          { name: '4度0分 (必殺刃・D/C極大)', ain: 6.000, isOpt: false },
+          { name: '5度0分 (Selodis・過負荷)', ain: 8.000, isOpt: false },
+          { name: `★現在nの最適点 A*`, ain: optAin, isOpt: true }
+        ];
+
+        rows.sort((a, b) => a.ain - b.ain);
+
+        let html = '';
+        for (const r of rows) {
+          const aout = calcAoutFromAin(r.ain);
+          const K = calcMaterializationK(aout, n);
+          const J = calcInterferenceJ(aout, n, H);
+          const W = L_RIENSTICA * J;
+          const E = calcEnergyE(aout, n, H);
+          const D = calcDamageD(aout, n, G);
+          const C = calcCostC(r.ain, F);
+          const EC = C > 0 ? E / C : 0;
+
+          const isCurrent = Math.abs(r.ain - state.Ain) < 0.015;
+          const rowClass = r.isOpt
+            ? 'bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-200 font-semibold cursor-pointer transition'
+            : isCurrent
+            ? 'bg-cyan-950/60 hover:bg-cyan-900/50 text-cyan-100 font-semibold cursor-pointer transition'
+            : 'hover:bg-slate-800/60 text-slate-300 cursor-pointer transition';
+
+          html += `
+            <tr class="${rowClass}" data-row-ain="${r.ain.toFixed(4)}">
+              <td class="py-2 px-3 font-sans">${r.name}</td>
+              <td class="py-2 px-3 text-right">${r.ain.toFixed(3)}</td>
+              <td class="py-2 px-3 text-right">${aout.toFixed(3)}</td>
+              <td class="py-2 px-3 text-right">${(K * 100).toFixed(1)}%</td>
+              <td class="py-2 px-3 text-right text-amber-300">${formatDynamicNumber(J)}</td>
+              <td class="py-2 px-3 text-right text-amber-400">${formatDynamicNumber(W)}</td>
+              <td class="py-2 px-3 text-right text-cyan-300">${formatDynamicNumber(E)}</td>
+              <td class="py-2 px-3 text-right text-rose-300">${formatDynamicNumber(D)}</td>
+              <td class="py-2 px-3 text-right text-violet-300">${formatDynamicNumber(C)}</td>
+              <td class="py-2 px-3 text-right text-emerald-300 font-bold">${formatDynamicNumber(EC)}</td>
+            </tr>
+          `;
+        }
+
+        // Add Saturation Limit Row
+        const JMax = calcInterferenceJ(TAU, n, H);
+        const WMax = L_RIENSTICA * JMax;
+        const EMax = calcEnergyE(TAU, n, H);
+        const DMax = calcDamageD(TAU, n, G);
+        html += `
+          <tr class="bg-slate-900/90 text-slate-400 border-t border-slate-700">
+            <td class="py-2 px-3 font-sans font-semibold text-slate-300">空間飽和極限 (A_in → ∞)</td>
+            <td class="py-2 px-3 text-right">∞</td>
+            <td class="py-2 px-3 text-right text-sky-300">6.283 (τ)</td>
+            <td class="py-2 px-3 text-right">100.0%</td>
+            <td class="py-2 px-3 text-right text-amber-300/80">${formatDynamicNumber(JMax)}</td>
+            <td class="py-2 px-3 text-right text-amber-400/80">${formatDynamicNumber(WMax)}</td>
+            <td class="py-2 px-3 text-right text-cyan-300/80">${formatDynamicNumber(EMax)}</td>
+            <td class="py-2 px-3 text-right text-rose-300/80">${formatDynamicNumber(DMax)}</td>
+            <td class="py-2 px-3 text-right">∞</td>
+            <td class="py-2 px-3 text-right">0.000</td>
+          </tr>
+        `;
+
+        el.degreeComparisonBody.innerHTML = html;
+
+        // Bind row click events
+        el.degreeComparisonBody.querySelectorAll('tr[data-row-ain]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            const val = parseFloat(tr.dataset.rowAin);
+            setAinValue(val);
+          });
+        });
+      }
+
+      // =========================================================================
+      // 7. INTERACTIVE CANVAS CHART RENDERER
+      // =========================================================================
+      function drawActiveChart() {
+        const canvas = el.eriCanvas;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H_px = rect.height;
+        ctx.clearRect(0, 0, W, H_px);
+
+        const pad = { top: 28, right: 32, bottom: 38, left: 58 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H_px - pad.top - pad.bottom;
+
+        if (state.activeTab === 'integral') {
+          drawIntegralChart(ctx, pad, plotW, plotH, W, H_px);
+        } else if (state.activeTab === 'efficiency') {
+          drawEfficiencyChart(ctx, pad, plotW, plotH, W, H_px);
+        } else {
+          drawMaterializationChart(ctx, pad, plotW, plotH, W, H_px);
+        }
+      }
+
+      // TAB 1: J(A_out) Curve & Spatial Integral E Area
+      function drawIntegralChart(ctx, pad, plotW, plotH, W, H_px) {
+        const { n, H, Aout } = state;
+        const maxX = TAU;
+        // Scale Y dynamically based on current Aout and a reasonable lookahead so high n doesn't flatten low Aout
+        const refX = Math.max(Aout * 1.25, 4.2);
+        const maxY = Math.max(
+          calcInterferenceJ(Math.min(refX, TAU), n, H) * 1.15,
+          calcInterferenceJ(Math.min(refX, TAU), 1.0, H) * 1.15,
+          1.0
+        );
+
+        const toX = a => pad.left + (a / maxX) * plotW;
+        const toY = j => pad.top + plotH - Math.min(1.05, j / maxY) * plotH;
+
+        // Grid & Axes
+        drawGridAndAxes(ctx, pad, plotW, plotH, maxX, maxY, '実効出力魔力量 A_out [S] (上限 τ ≈ 6.283 S)', '干渉量 J [Es]');
+
+        // 1. Filled Integral Area from 0 to Aout (Energy E = ∫ J dA_out)
+        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+        grad.addColorStop(0, 'rgba(6, 182, 212, 0.45)');
+        grad.addColorStop(1, 'rgba(6, 182, 212, 0.05)');
+
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(0));
+        const steps = 120;
+        for (let i = 1; i <= steps; i++) {
+          const a = (Aout * i) / steps;
+          const j = calcInterferenceJ(a, n, H);
+          ctx.lineTo(toX(a), toY(j));
+        }
+        ctx.lineTo(toX(Aout), toY(0));
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // 2. Reference Standard Line (n = 1.0)
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i <= 100; i++) {
+          const a = (maxX * i) / 100;
+          const jStd = calcInterferenceJ(a, 1.0, H);
+          if (i === 0) ctx.moveTo(toX(a), toY(jStd));
+          else ctx.lineTo(toX(a), toY(jStd));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 3. Main J = H * A_out^n Curve
+        ctx.beginPath();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i <= 160; i++) {
+          const a = (maxX * i) / 160;
+          const j = calcInterferenceJ(a, n, H);
+          if (i === 0) ctx.moveTo(toX(a), toY(j));
+          else ctx.lineTo(toX(a), toY(j));
+        }
+        ctx.stroke();
+
+        // 4. Current Point Marker & Vertical Line
+        const curJ = calcInterferenceJ(Aout, n, H);
+        const curE = calcEnergyE(Aout, n, H);
+        const cx = toX(Aout);
+        const cy = toY(curJ);
+
+        ctx.beginPath();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(cx, pad.top);
+        ctx.lineTo(cx, pad.top + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Glowing Marker
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Label inside integral area
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        const labelX = Math.min(Math.max(cx + 10, pad.left + 12), pad.left + plotW - 195);
+        const labelY = Math.max(cy - 12, pad.top + 22);
+        ctx.fillText(`J = ${formatDynamicNumber(curJ)} Es`, labelX, labelY);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(`面積 E = ∫J dA = ${formatDynamicNumber(curE)} R`, labelX, labelY + 18);
+      }
+
+      // TAB 2: Efficiency Curves E/C & D/C vs A_in
+      function drawEfficiencyChart(ctx, pad, plotW, plotH, W, H_px) {
+        const { n, H, F, G, Ain } = state;
+        const maxX = 10.0;
+
+        const optAin = calcOptimalAin(n);
+        const optAout = calcOptimalAout(n);
+        const maxEC = Math.max(calcEnergyE(optAout, n, H) / calcCostC(optAin, F), 0.1);
+        const maxDC = Math.max(calcDamageD(calcAoutFromAin(6.0), n, G) / calcCostC(6.0, F), 0.1);
+
+        const toX = ain => pad.left + (ain / maxX) * plotW;
+        const toY_EC = ec => pad.top + plotH - Math.min(1.05, ec / (maxEC * 1.15)) * plotH;
+        const toY_DC = dc => pad.top + plotH - Math.min(1.05, dc / (maxDC * 1.15)) * plotH;
+
+        drawGridAndAxes(ctx, pad, plotW, plotH, maxX, maxEC * 1.15, '入力魔力量 A_in [S] (1度=1.0, 3度=4.2, 4度=6.0, 5度=8.0)', '相殺効率 E/C [R/Ar]');
+
+        // D/C Curve (Normalized to right axis scale, dashed rose)
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.7)';
+        ctx.lineWidth = 2;
+        for (let i = 1; i <= 160; i++) {
+          const a = (maxX * i) / 160;
+          const aout = calcAoutFromAin(a);
+          const dc = calcDamageD(aout, n, G) / calcCostC(a, F);
+          if (i === 1) ctx.moveTo(toX(a), toY_DC(dc));
+          else ctx.lineTo(toX(a), toY_DC(dc));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // E/C Curve (Cyan solid)
+        ctx.beginPath();
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 2.5;
+        for (let i = 1; i <= 160; i++) {
+          const a = (maxX * i) / 160;
+          const aout = calcAoutFromAin(a);
+          const ec = calcEnergyE(aout, n, H) / calcCostC(a, F);
+          if (i === 1) ctx.moveTo(toX(a), toY_EC(ec));
+          else ctx.lineTo(toX(a), toY_EC(ec));
+        }
+        ctx.stroke();
+
+        // Mark Optimal Peak A_in*
+        if (optAin <= maxX) {
+          const ox = toX(optAin);
+          const oy = toY_EC(maxEC);
+          ctx.beginPath();
+          ctx.arc(ox, oy, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#10b981';
+          ctx.fill();
+          ctx.fillStyle = '#6ee7b7';
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.fillText(`★E/C極大 A*=${optAin.toFixed(2)}S`, Math.min(ox - 30, pad.left + plotW - 140), Math.max(oy - 10, pad.top + 15));
+        }
+
+        // Current Ain Vertical Line
+        const curX = toX(Math.min(Ain, maxX));
+        const curEC = calcEnergyE(state.Aout, n, H) / calcCostC(Ain, F);
+        const curY = toY_EC(curEC);
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(curX, pad.top);
+        ctx.lineTo(curX, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#06b6d4';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // TAB 3: Materialization K & D/E Convergence in Sub-degree / Low Mana Region
+      function drawMaterializationChart(ctx, pad, plotW, plotH, W, H_px) {
+        const { n, Aout } = state;
+        const maxX = 2.0; // Focus on 0~2.0 S micro-mana region
+        const maxY = 1.05;
+
+        const toX = a => pad.left + (a / maxX) * plotW;
+        const toY = k => pad.top + plotH - (k / maxY) * plotH;
+
+        drawGridAndAxes(ctx, pad, plotW, plotH, maxX, 1.0, '実効出力魔力量 A_out [S] (0度帯〜2.0 S 拡大)', '実体化係数 K (0.0〜1.0)');
+
+        // Standard K (n = 1.0) dashed
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i <= 120; i++) {
+          const a = (maxX * i) / 120;
+          const kStd = calcMaterializationK(a, 1.0);
+          if (i === 0) ctx.moveTo(toX(a), toY(kStd));
+          else ctx.lineTo(toX(a), toY(kStd));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Generalized K = 1 - exp(-tau * A^(n+1))
+        ctx.beginPath();
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i <= 150; i++) {
+          const a = (maxX * i) / 150;
+          const k = calcMaterializationK(a, n);
+          if (i === 0) ctx.moveTo(toX(a), toY(k));
+          else ctx.lineTo(toX(a), toY(k));
+        }
+        ctx.stroke();
+
+        // Current Aout marker if within 2.0 S
+        const clampedA = Math.min(Aout, maxX);
+        const curK = calcMaterializationK(clampedA, n);
+        const cx = toX(clampedA);
+        const cy = toY(curK);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fda4af';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.fillText(`K(${Aout.toFixed(3)}S) = ${(calcMaterializationK(Aout, n) * 100).toFixed(2)}%`, pad.left + 16, pad.top + 24);
+      }
+
+      function drawGridAndAxes(ctx, pad, plotW, plotH, maxX, maxY, xLabel, yLabel) {
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px "JetBrains Mono", monospace';
+
+        // Horizontal grid lines
+        const yTicks = 5;
+        for (let i = 0; i <= yTicks; i++) {
+          const yVal = (maxY * i) / yTicks;
+          const y = pad.top + plotH - (i / yTicks) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+          ctx.textAlign = 'right';
+          ctx.fillText(yVal >= 100 ? yVal.toFixed(0) : yVal.toFixed(2), pad.left - 8, y + 4);
+        }
+
+        // Vertical grid lines
+        const xTicks = 6;
+        for (let i = 0; i <= xTicks; i++) {
+          const xVal = (maxX * i) / xTicks;
+          const x = pad.left + (i / xTicks) * plotW;
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillText(xVal.toFixed(2), x, pad.top + plotH + 16);
+        }
+
+        // Axis titles
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 11px "Inter", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(xLabel, pad.left + plotW / 2, pad.top + plotH + 33);
+
+        ctx.save();
+        ctx.translate(15, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(yLabel, 0, 0);
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 8. STATE SETTERS & EVENT LISTENERS
+      // =========================================================================
+      function setNValue(val) {
+        const clamped = Math.max(0.01, Math.min(20.0, val));
+        state.n = clamped;
+        el.numN.value = clamped.toFixed(3).replace(/0$/, '');
+        el.sliderN.value = Math.min(6.0, clamped);
+        updateAll();
+      }
+
+      function setHValue(val) {
+        const clamped = Math.max(0.05, Math.min(10.0, val));
+        state.H = clamped;
+        el.numH.value = clamped.toFixed(2);
+        el.sliderH.value = Math.min(3.0, clamped);
+        updateAll();
+      }
+
+      function setAinValue(val) {
+        const clamped = Math.max(0.05, Math.min(20.0, val));
+        state.Ain = clamped;
+        state.Aout = calcAoutFromAin(clamped);
+        el.numAin.value = state.Ain.toFixed(3);
+        el.sliderAin.value = Math.min(10.0, state.Ain);
+        el.numAout.value = state.Aout.toFixed(3);
+        el.sliderAout.value = state.Aout;
+        updateAll();
+      }
+
+      function setAoutValue(val) {
+        const clamped = Math.max(0.05, Math.min(TAU - 0.001, val));
+        state.Aout = clamped;
+        state.Ain = calcAinFromAout(clamped);
+        el.numAout.value = state.Aout.toFixed(3);
+        el.sliderAout.value = state.Aout;
+        el.numAin.value = state.Ain.toFixed(3);
+        el.sliderAin.value = Math.min(10.0, state.Ain);
+        updateAll();
+      }
+
+      // Sliders & Number Inputs
+      el.sliderN.addEventListener('input', e => setNValue(parseFloat(e.target.value)));
+      el.numN.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) {
+          state.n = v;
+          el.sliderN.value = Math.min(6.0, v);
+          updateAll();
+        }
+      });
+
+      el.sliderH.addEventListener('input', e => setHValue(parseFloat(e.target.value)));
+      el.numH.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) {
+          state.H = v;
+          el.sliderH.value = Math.min(3.0, v);
+          updateAll();
+        }
+      });
+
+      el.sliderAin.addEventListener('input', e => setAinValue(parseFloat(e.target.value)));
+      el.numAin.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) setAinValue(v);
+      });
+
+      el.sliderAout.addEventListener('input', e => setAoutValue(parseFloat(e.target.value)));
+      el.numAout.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) setAoutValue(v);
+      });
+
+      el.sliderF.addEventListener('input', e => {
+        state.F = parseFloat(e.target.value);
+        el.numF.value = state.F.toFixed(2);
+        updateAll();
+      });
+      el.numF.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) {
+          state.F = v;
+          el.sliderF.value = Math.min(3.0, v);
+          updateAll();
+        }
+      });
+
+      el.sliderG.addEventListener('input', e => {
+        state.G = parseFloat(e.target.value);
+        el.numG.value = state.G.toFixed(4);
+        updateAll();
+      });
+      el.numG.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v >= 0) {
+          state.G = Math.min(Math.PI / 2, v);
+          el.sliderG.value = state.G;
+          updateAll();
+        }
+      });
+
+      // Preset Buttons
+      document.querySelectorAll('.preset-n').forEach(btn => {
+        btn.addEventListener('click', () => setNValue(parseFloat(btn.dataset.n)));
+      });
+      document.querySelectorAll('.preset-h').forEach(btn => {
+        btn.addEventListener('click', () => setHValue(parseFloat(btn.dataset.h)));
+      });
+      document.querySelectorAll('.preset-a').forEach(btn => {
+        btn.addEventListener('click', () => setAinValue(parseFloat(btn.dataset.ain)));
+      });
+
+      document.getElementById('btnSetOptimalA').addEventListener('click', () => {
+        const optAin = calcOptimalAin(state.n);
+        setAinValue(optAin);
+      });
+
+      document.getElementById('btnResetStandard').addEventListener('click', () => {
+        state.F = 1.00;
+        state.G = Math.PI / 2;
+        el.numF.value = '1.00';
+        el.sliderF.value = 1.00;
+        el.numG.value = (Math.PI / 2).toFixed(4);
+        el.sliderG.value = Math.PI / 2;
+        setHValue(1.00);
+        setNValue(1.00);
+        setAinValue(1.000);
+      });
+
+      // Chart Tabs
+      document.querySelectorAll('.chart-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll('.chart-tab').forEach(b => {
+            if (b.dataset.tab === state.activeTab) {
+              b.className = 'chart-tab text-xs font-semibold px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
+            } else {
+              b.className = 'chart-tab text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 transition';
+            }
+          });
+          drawActiveChart();
+        });
+      });
+
+      // Interactive Canvas Pointer Dragging
+      let isDraggingCanvas = false;
+      function handleCanvasPointer(e) {
+        const rect = el.eriCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const x = clientX - rect.left;
+        const padLeft = 58;
+        const padRight = 32;
+        const plotW = rect.width - padLeft - padRight;
+        const ratio = Math.max(0.01, Math.min(0.998, (x - padLeft) / plotW));
+
+        if (state.activeTab === 'integral') {
+          setAoutValue(ratio * TAU);
+        } else if (state.activeTab === 'efficiency') {
+          setAinValue(ratio * 10.0);
+        } else {
+          setAoutValue(ratio * 2.0);
+        }
+      }
+
+      el.eriCanvas.addEventListener('mousedown', e => {
+        isDraggingCanvas = true;
+        handleCanvasPointer(e);
+      });
+      window.addEventListener('mousemove', e => {
+        if (isDraggingCanvas) handleCanvasPointer(e);
+      });
+      window.addEventListener('mouseup', () => {
+        isDraggingCanvas = false;
+      });
+      el.eriCanvas.addEventListener('touchstart', e => {
+        isDraggingCanvas = true;
+        handleCanvasPointer(e);
+      }, { passive: true });
+      el.eriCanvas.addEventListener('touchmove', e => {
+        if (isDraggingCanvas) handleCanvasPointer(e);
+      }, { passive: true });
+      window.addEventListener('touchend', () => {
+        isDraggingCanvas = false;
+      });
+
+      // Inversion Tool Events
+      el.inputInvE.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) {
+          state.invE = v;
+          updateInversionTool();
+        }
+      });
+      document.querySelectorAll('.preset-inve').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = parseFloat(btn.dataset.inve);
+          state.invE = v;
+          el.inputInvE.value = v;
+          updateInversionTool();
+        });
+      });
+      document.getElementById('btnApplyRemnantToMain').addEventListener('click', () => {
+        const aoutRem = Math.pow(((state.n + 1) * state.invE) / state.H, 1 / (state.n + 1));
+        if (aoutRem < TAU) {
+          setAoutValue(aoutRem);
+        }
+      });
+
+      // Diagnostic Tool Events
+      el.inputDiagAout.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) {
+          state.diagAout = v;
+          updateDiagnosticTool();
+        }
+      });
+      el.inputDiagE.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v) && v > 0) {
+          state.diagE = v;
+          updateDiagnosticTool();
+        }
+      });
+      document.getElementById('btnSet1stDegreeObs').addEventListener('click', () => {
+        state.diagAout = 1.000;
+        el.inputDiagAout.value = '1.000';
+        updateDiagnosticTool();
+      });
+      document.getElementById('btnApplyDiagN').addEventListener('click', () => {
+        if (state.diagnosedN > 0 && isFinite(state.diagnosedN)) {
+          setNValue(state.diagnosedN);
+        }
+      });
+
+      window.addEventListener('resize', drawActiveChart);
+
+      // Initial Boot
+      updateAll();
+    })();
+  </script>
+</body>
+</html>

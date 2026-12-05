@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "title": "Iphcedica 3D Simulator Spell Word Lexicon",
+    "source": "03_Tools/3D (iphcedicaData.ts / iphcedicaMath.ts / speechChant.ts)",
+    "totalWords": 80,
+    "uniqueCaseInsensitiveCount": 80,
+    "totalSamples": 3,
+    "notes": [
+      "対抗魔術の指示代名詞は 'iste' から 'isse' へ変更済み（氷の原格 'Iste' と重複しない80語ユニーク構成）。",
+      "3度前句9語の '_' は表記用であり、詠唱音声（katakana / speechText）では区切りを無視して1語として連続発声します。",
+      "推奨生成設定: speedScale=1.30, prePhonemeLength=0.02s, postPhonemeLength=0.08s（語間 ≒ 0.10s）。"
+    ]
+  },
+  "summary": {
+    "prefix": 36,
+    "element_root": 9,
+    "high_order_degree": 7,
+    "sub_degree": 3,
+    "suffix": 16,
+    "general_modifier": 4,
+    "counter_magic": 5
+  },
+  "words": [
+    { "id": 1, "word": "Isa", "speechText": "Isa", "katakana": "イサ", "category": "prefix", "element": "ice", "degree": "half (1.0S)", "role": "前句（氷・半度）" },
+    { "id": 2, "word": "Isiras", "speechText": "Isiras", "katakana": "イシラス", "category": "prefix", "element": "ice", "degree": "1 (2.0S)", "role": "前句（氷・1度）" },
+    { "id": 3, "word": "Izein", "speechText": "Izein", "katakana": "イゼイン", "category": "prefix", "element": "ice", "degree": "2 (4.0S)", "role": "前句（氷・2度）" },
+    { "id": 4, "word": "Ize_Mize", "speechText": "IzeMize", "katakana": "イゼミゼ", "category": "prefix", "element": "ice", "degree": "3 (6.0S)", "role": "前句（氷・3度）" },
+
+    { "id": 5, "word": "Elitto", "speechText": "Elitto", "katakana": "エリット", "category": "prefix", "element": "wind", "degree": "half (1.0S)", "role": "前句（風・半度）" },
+    { "id": 6, "word": "Elun", "speechText": "Elun", "katakana": "エルン", "category": "prefix", "element": "wind", "degree": "1 (2.0S)", "role": "前句（風・1度）" },
+    { "id": 7, "word": "Elasti", "speechText": "Elasti", "katakana": "エラスティ", "category": "prefix", "element": "wind", "degree": "2 (4.0S)", "role": "前句（風・2度）" },
+    { "id": 8, "word": "En_Sadia", "speechText": "EnSadia", "katakana": "エンサディア", "category": "prefix", "element": "wind", "degree": "3 (6.0S)", "role": "前句（風・3度）" },
+
+    { "id": 9, "word": "Metlei", "speechText": "Metlei", "katakana": "メトレイ", "category": "prefix", "element": "light", "degree": "half (1.0S)", "role": "前句（光・半度）" },
+    { "id": 10, "word": "Granrei", "speechText": "Granrei", "katakana": "グランレイ", "category": "prefix", "element": "light", "degree": "1 (2.0S)", "role": "前句（光・1度）" },
+    { "id": 11, "word": "Ailei", "speechText": "Ailei", "katakana": "アイレイ", "category": "prefix", "element": "light", "degree": "2 (4.0S)", "role": "前句（光・2度）" },
+    { "id": 12, "word": "Lei_Sadiei", "speechText": "LeiSadiei", "katakana": "レイサディエイ", "category": "prefix", "element": "light", "degree": "3 (6.0S)", "role": "前句（光・3度）" },
+
+    { "id": 13, "word": "Selis", "speechText": "Selis", "katakana": "セリス", "category": "prefix", "element": "water", "degree": "half (1.0S)", "role": "前句（水・半度）" },
+    { "id": 14, "word": "Selan", "speechText": "Selan", "katakana": "セラン", "category": "prefix", "element": "water", "degree": "1 (2.0S)", "role": "前句（水・1度）" },
+    { "id": 15, "word": "Selotte", "speechText": "Selotte", "katakana": "セロッテ", "category": "prefix", "element": "water", "degree": "2 (4.0S)", "role": "前句（水・2度）" },
+    { "id": 16, "word": "Sei_Lames", "speechText": "SeiLames", "katakana": "セイラメス", "category": "prefix", "element": "water", "degree": "3 (6.0S)", "role": "前句（水・3度）" },
+
+    { "id": 17, "word": "Venth", "speechText": "Venth", "katakana": "ヴェンス", "category": "prefix", "element": "lightning", "degree": "half (1.0S)", "role": "前句（雷・半度）" },
+    { "id": 18, "word": "Viasto", "speechText": "Viasto", "katakana": "ヴィアスト", "category": "prefix", "element": "lightning", "degree": "1 (2.0S)", "role": "前句（雷・1度）" },
+    { "id": 19, "word": "Venze", "speechText": "Venze", "katakana": "ヴェンゼ", "category": "prefix", "element": "lightning", "degree": "2 (4.0S)", "role": "前句（雷・2度）" },
+    { "id": 20, "word": "Vai_Lectus", "speechText": "VaiLectus", "katakana": "ヴァイレクタス", "category": "prefix", "element": "lightning", "degree": "3 (6.0S)", "role": "前句（雷・3度）" },
+
+    { "id": 21, "word": "Tasto", "speechText": "Tasto", "katakana": "タスト", "category": "prefix", "element": "force", "degree": "half (1.0S)", "role": "前句（原力・半度）" },
+    { "id": 22, "word": "Teila", "speechText": "Teila", "katakana": "テイラ", "category": "prefix", "element": "force", "degree": "1 (2.0S)", "role": "前句（原力・1度）" },
+    { "id": 23, "word": "Tolonze", "speechText": "Tolonze", "katakana": "トロンゼ", "category": "prefix", "element": "force", "degree": "2 (4.0S)", "role": "前句（原力・2度）" },
+    { "id": 24, "word": "Tante_Meila", "speechText": "TanteMeila", "katakana": "タンテメイラ", "category": "prefix", "element": "force", "degree": "3 (6.0S)", "role": "前句（原力・3度）" },
+
+    { "id": 25, "word": "Arith", "speechText": "Arith", "katakana": "アリス", "category": "prefix", "element": "fire", "degree": "half (1.0S)", "role": "前句（炎・半度）" },
+    { "id": 26, "word": "Aramos", "speechText": "Aramos", "katakana": "アラモス", "category": "prefix", "element": "fire", "degree": "1 (2.0S)", "role": "前句（炎・1度）" },
+    { "id": 27, "word": "Areze", "speechText": "Areze", "katakana": "アレゼ", "category": "prefix", "element": "fire", "degree": "2 (4.0S)", "role": "前句（炎・2度）" },
+    { "id": 28, "word": "Ary_Tellen", "speechText": "AryTellen", "katakana": "アリーテレン", "category": "prefix", "element": "fire", "degree": "3 (6.0S)", "role": "前句（炎・3度）" },
+
+    { "id": 29, "word": "Olato", "speechText": "Olato", "katakana": "オラト", "category": "prefix", "element": "earth", "degree": "half (1.0S)", "role": "前句（土・半度）" },
+    { "id": 30, "word": "Ogamis", "speechText": "Ogamis", "katakana": "オガミス", "category": "prefix", "element": "earth", "degree": "1 (2.0S)", "role": "前句（土・1度）" },
+    { "id": 31, "word": "Ogriye", "speechText": "Ogriye", "katakana": "オグリエ", "category": "prefix", "element": "earth", "degree": "2 (4.0S)", "role": "前句（土・2度）" },
+    { "id": 32, "word": "Olte_Gaia", "speechText": "OlteGaia", "katakana": "オルテガイア", "category": "prefix", "element": "earth", "degree": "3 (6.0S)", "role": "前句（土・3度）" },
+
+    { "id": 33, "word": "Urande", "speechText": "Urande", "katakana": "ウランデ", "category": "prefix", "element": "dark", "degree": "half (1.0S)", "role": "前句（闇・半度）" },
+    { "id": 34, "word": "Uritto", "speechText": "Uritto", "katakana": "ウリット", "category": "prefix", "element": "dark", "degree": "1 (2.0S)", "role": "前句（闇・1度）" },
+    { "id": 35, "word": "Urola", "speechText": "Urola", "katakana": "ウロラ", "category": "prefix", "element": "dark", "degree": "2 (4.0S)", "role": "前句（闇・2度）" },
+    { "id": 36, "word": "Uru_Vadme", "speechText": "UruVadme", "katakana": "ウルヴァドメ", "category": "prefix", "element": "dark", "degree": "3 (6.0S)", "role": "前句（闇・3度）" },
+
+    { "id": 37, "word": "Iste", "speechText": "Iste", "katakana": "イステ", "category": "element_root", "element": "ice", "degree": null, "role": "属性原格（氷・4度以上用）" },
+    { "id": 38, "word": "Elen", "speechText": "Elen", "katakana": "エレン", "category": "element_root", "element": "wind", "degree": null, "role": "属性原格（風・4度以上用）" },
+    { "id": 39, "word": "Frei", "speechText": "Frei", "katakana": "フレイ", "category": "element_root", "element": "light", "degree": null, "role": "属性原格（光・4度以上用）" },
+    { "id": 40, "word": "Sela", "speechText": "Sela", "katakana": "セラ", "category": "element_root", "element": "water", "degree": null, "role": "属性原格（水・4度以上用）" },
+    { "id": 41, "word": "Volgo", "speechText": "Volgo", "katakana": "ヴォルゴ", "category": "element_root", "element": "lightning", "degree": null, "role": "属性原格（雷・4度以上用）" },
+    { "id": 42, "word": "Tanti", "speechText": "Tanti", "katakana": "タンティ", "category": "element_root", "element": "force", "degree": null, "role": "属性原格（原力・4度以上用）" },
+    { "id": 43, "word": "Aro", "speechText": "Aro", "katakana": "アロ", "category": "element_root", "element": "fire", "degree": null, "role": "属性原格（炎・4度以上用）" },
+    { "id": 44, "word": "Olti", "speechText": "Olti", "katakana": "オルティ", "category": "element_root", "element": "earth", "degree": null, "role": "属性原格（土・4度以上用）" },
+    { "id": 45, "word": "Uras", "speechText": "Uras", "katakana": "ウラス", "category": "element_root", "element": "dark", "degree": null, "role": "属性原格（闇・4度以上用）" },
+
+    { "id": 46, "word": "Selodis", "speechText": "Selodis", "katakana": "セロディス", "category": "high_order_degree", "element": null, "degree": "4 (8.0S)", "role": "高次強度詞（4度）" },
+    { "id": 47, "word": "Majaria", "speechText": "Majaria", "katakana": "マジャリア", "category": "high_order_degree", "element": null, "degree": "5 (10.0S)", "role": "高次強度詞（5度）" },
+    { "id": 48, "word": "Alsenta", "speechText": "Alsenta", "katakana": "アルセンタ", "category": "high_order_degree", "element": null, "degree": "6 (12.0S)", "role": "高次強度詞（6度）" },
+    { "id": 49, "word": "Lostenstia", "speechText": "Lostenstia", "katakana": "ロステンスティア", "category": "high_order_degree", "element": null, "degree": "7 (14.0S)", "role": "高次強度詞（7度）" },
+    { "id": 50, "word": "Adiflaytens", "speechText": "Adiflaytens", "katakana": "アディフレイテンス", "category": "high_order_degree", "element": null, "degree": "8 (16.0S)", "role": "高次強度詞（8度）" },
+    { "id": 51, "word": "Wistengraze", "speechText": "Wistengraze", "katakana": "ウィステングレイズ", "category": "high_order_degree", "element": null, "degree": "9 (18.0S)", "role": "高次強度詞（9度）" },
+    { "id": 52, "word": "rizetoforze", "speechText": "rizetoforze", "katakana": "リゼトフォルゼ", "category": "high_order_degree", "element": null, "degree": "10 (20.0S)", "role": "高次強度詞（10度）" },
+
+    { "id": 53, "word": "ozete", "speechText": "ozete", "katakana": "オゼテ", "category": "sub_degree", "element": null, "degree": "-0.5S", "role": "細度修飾詞（-1分 / -0.5S）" },
+    { "id": 54, "word": "miles", "speechText": "miles", "katakana": "ミレス", "category": "sub_degree", "element": null, "degree": "+0.5S", "role": "細度修飾詞（+1分 / +0.5S）" },
+    { "id": 55, "word": "istia", "speechText": "istia", "katakana": "イスティア", "category": "sub_degree", "element": null, "degree": "+1.0S", "role": "細度修飾詞（+2分 / +1.0S）" },
+
+    { "id": 56, "word": "meis", "speechText": "meis", "katakana": "メイス", "category": "suffix", "element": "group1 (water/lightning)", "degree": null, "role": "後句（第1系統・単体攻撃）" },
+    { "id": 57, "word": "meze", "speechText": "meze", "katakana": "メゼ", "category": "suffix", "element": "group1 (water/lightning)", "degree": null, "role": "後句（第1系統・全体攻撃）" },
+    { "id": 58, "word": "salis", "speechText": "salis", "katakana": "サリス", "category": "suffix", "element": "group1 (water/lightning)", "degree": null, "role": "後句（第1系統・防御）" },
+    { "id": 59, "word": "gralis", "speechText": "gralis", "katakana": "グラリス", "category": "suffix", "element": "group1 (water/lightning)", "degree": null, "role": "後句（第1系統・結界）" },
+
+    { "id": 60, "word": "rito", "speechText": "rito", "katakana": "リト", "category": "suffix", "element": "group2 (fire/ice/wind/earth)", "degree": null, "role": "後句（第2系統・単体攻撃）" },
+    { "id": 61, "word": "rize", "speechText": "rize", "katakana": "リゼ", "category": "suffix", "element": "group2 (fire/ice/wind/earth)", "degree": null, "role": "後句（第2系統・全体攻撃）" },
+    { "id": 62, "word": "elis", "speechText": "elis", "katakana": "エリス", "category": "suffix", "element": "group2 (fire/ice/wind/earth)", "degree": null, "role": "後句（第2系統・防御）" },
+    { "id": 63, "word": "Elulis", "speechText": "Elulis", "katakana": "エルリス", "category": "suffix", "element": "group2 (fire/ice/wind/earth)", "degree": null, "role": "後句（第2系統・結界）" },
+
+    { "id": 64, "word": "wente", "speechText": "wente", "katakana": "ウェンテ", "category": "suffix", "element": "group3 (light/dark)", "degree": null, "role": "後句（第3系統・単体攻撃）" },
+    { "id": 65, "word": "weze", "speechText": "weze", "katakana": "ウェゼ", "category": "suffix", "element": "group3 (light/dark)", "degree": null, "role": "後句（第3系統・全体攻撃）" },
+    { "id": 66, "word": "tholis", "speechText": "tholis", "katakana": "ソリス", "category": "suffix", "element": "group3 (light/dark)", "degree": null, "role": "後句（第3系統・防御）" },
+    { "id": 67, "word": "jelis", "speechText": "jelis", "katakana": "ジェリス", "category": "suffix", "element": "group3 (light/dark)", "role": "後句（第3系統・結界）" },
+
+    { "id": 68, "word": "fralotto", "speechText": "fralotto", "katakana": "フラロット", "category": "suffix", "element": "group4 (force)", "degree": null, "role": "後句（第4系統・単体攻撃）" },
+    { "id": 69, "word": "fraloze", "speechText": "fraloze", "katakana": "フラロゼ", "category": "suffix", "element": "group4 (force)", "degree": null, "role": "後句（第4系統・全体攻撃）" },
+    { "id": 70, "word": "sasti", "speechText": "sasti", "katakana": "サスティ", "category": "suffix", "element": "group4 (force)", "degree": null, "role": "後句（第4系統・防御）" },
+    { "id": 71, "word": "pialis", "speechText": "pialis", "katakana": "ピアリス", "category": "suffix", "element": "group4 (force)", "degree": null, "role": "後句（第4系統・結界）" },
+
+    { "id": 72, "word": "Legtha", "speechText": "Legtha", "katakana": "レグサ", "category": "general_modifier", "element": null, "degree": null, "role": "一般修飾詞（攻撃・高速化）" },
+    { "id": 73, "word": "Maias", "speechText": "Maias", "katakana": "マイアス", "category": "general_modifier", "element": null, "degree": null, "role": "一般修飾詞（攻撃・追尾化）" },
+    { "id": 74, "word": "Esse", "speechText": "Esse", "katakana": "エッセ", "category": "general_modifier", "element": null, "degree": null, "role": "一般修飾詞（防御結界・即時化）" },
+    { "id": 75, "word": "Emes", "speechText": "Emes", "katakana": "エメス", "category": "general_modifier", "element": null, "degree": null, "role": "一般修飾詞（防御結界・貫通減衰）" },
+
+    { "id": 76, "word": "Noi", "speechText": "Noi", "katakana": "ノイ", "category": "counter_magic", "element": null, "degree": null, "role": "対抗魔術（否定法）" },
+    { "id": 77, "word": "Rutesia", "speechText": "Rutesia", "katakana": "ルテシア", "category": "counter_magic", "element": null, "degree": null, "role": "対抗魔術（ルテシア法・基礎5属性限定）" },
+    { "id": 78, "word": "Mittis", "speechText": "Mittis", "katakana": "ミッティス", "category": "counter_magic", "element": null, "degree": null, "role": "対抗魔術（半反転法）" },
+    { "id": 79, "word": "Zelis", "speechText": "Zelis", "katakana": "ゼリス", "category": "counter_magic", "element": null, "degree": null, "role": "対抗魔術（一般反転・奪取）" },
+    { "id": 80, "word": "isse", "speechText": "isse", "katakana": "イッセ", "category": "counter_magic", "element": null, "degree": null, "role": "指示代名詞（直前の単一術・旧isteから改定）" }
+  ],
+  "samples": [
+    {
+      "id": 1,
+      "name": "Aramos_rito",
+      "incantation": "Aramos rito",
+      "speechText": "Aramos rito",
+      "katakana": "アラモス、リト",
+      "tokens": ["Aramos", "rito"],
+      "description": "炎1度・単体攻撃（制圧の基本2語詠唱）"
+    },
+    {
+      "id": 2,
+      "name": "Ary_Tellen_miles_rito_Legtha",
+      "incantation": "Ary_Tellen miles rito Legtha",
+      "speechText": "AryTellen miles rito Legtha",
+      "katakana": "アリーテレン、ミレス、リト、レグサ",
+      "tokens": ["Ary_Tellen", "miles", "rito", "Legtha"],
+      "description": "炎3度1分・高速単体攻撃（前句＋細度詞＋後句＋一般修飾詞の4語詠唱）"
+    },
+    {
+      "id": 3,
+      "name": "Rutesia_isse",
+      "incantation": "Rutesia isse",
+      "speechText": "Rutesia isse",
+      "katakana": "ルテシア、イッセ",
+      "tokens": ["Rutesia", "isse"],
+      "description": "対抗魔術・ルテシア法（新代名詞 isse による即時対消滅2語詠唱）"
+    }
+  ]
+}

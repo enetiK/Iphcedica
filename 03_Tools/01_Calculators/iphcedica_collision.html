@@ -1,0 +1,4839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>魔術言語 Iphcedica — 2術衝突シミュレータ ver 1.0</title>
+  <style>
+/* ==========================================================================
+   Iphcedica 2術衝突シミュレータ ver 1.0 スタイルシート
+   属性連動デュアルテーマ（術A・術B独立カラー）＋勝者カラー連動ダッシュボード
+   ========================================================================== */
+
+:root {
+  --bg-page: #080c14;
+  --bg-panel: #101726;
+  --bg-sub: #161f33;
+  --bg-input: #0b101b;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  /* 術Aテーマカラー（デフォルト：炎） */
+  --el-a-primary: #ef4444;
+  --el-a-accent: #fb923c;
+  --el-a-glow: rgba(239, 68, 68, 0.28);
+  --el-a-surface: rgba(239, 68, 68, 0.11);
+  --el-a-border: rgba(239, 68, 68, 0.52);
+  --el-a-on: #ffffff;
+
+  /* 術Bテーマカラー（デフォルト：水） */
+  --el-b-primary: #3b82f6;
+  --el-b-accent: #60a5fa;
+  --el-b-glow: rgba(59, 130, 246, 0.30);
+  --el-b-surface: rgba(59, 130, 246, 0.12);
+  --el-b-border: rgba(59, 130, 246, 0.55);
+  --el-b-on: #ffffff;
+
+  /* 勝者・結果テーマカラー */
+  --win-primary: #3b82f6;
+  --win-accent: #60a5fa;
+  --win-glow: rgba(59, 130, 246, 0.30);
+  --win-surface: rgba(59, 130, 246, 0.12);
+  --win-border: rgba(59, 130, 246, 0.55);
+
+  /* ステータスバッジカラー */
+  --badge-normal-bg: rgba(16, 185, 129, 0.14);
+  --badge-normal-fg: #34d399;
+  --badge-normal-bd: rgba(16, 185, 129, 0.4);
+
+  --badge-rare-bg: rgba(245, 158, 11, 0.16);
+  --badge-rare-fg: #fbbf24;
+  --badge-rare-bd: rgba(245, 158, 11, 0.48);
+
+  --badge-warn-bg: rgba(249, 115, 22, 0.18);
+  --badge-warn-fg: #fb923c;
+  --badge-warn-bd: rgba(249, 115, 22, 0.55);
+
+  --badge-forbid-bg: rgba(239, 68, 68, 0.2);
+  --badge-forbid-fg: #fca5a5;
+  --badge-forbid-bd: rgba(239, 68, 68, 0.65);
+
+  --badge-severe-bg: rgba(220, 38, 38, 0.3);
+  --badge-severe-fg: #fecaca;
+  --badge-severe-bd: #ef4444;
+
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 7px;
+  --font-sans: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 14% 0%, var(--el-a-surface), transparent 44%),
+    radial-gradient(circle at 86% 0%, var(--el-b-surface), transparent 44%),
+    var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.48;
+  transition: background 0.35s ease;
+}
+
+.app-shell {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 16px 18px 42px;
+}
+
+/* ヘッダー */
+.app-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.header-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dual-sigil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+}
+
+.sigil-pill {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.sigil-pill.side-a {
+  background: var(--el-a-surface);
+  border: 1px solid var(--el-a-border);
+  color: var(--el-a-accent);
+  box-shadow: 0 0 12px var(--el-a-glow);
+}
+
+.sigil-pill.side-b {
+  background: var(--el-b-surface);
+  border: 1px solid var(--el-b-border);
+  color: var(--el-b-accent);
+  box-shadow: 0 0 12px var(--el-b-glow);
+}
+
+.sigil-vs {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.32rem;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ver-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.meta-pill {
+  font-size: 0.76rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* 共有環境・プリセットバー */
+.shared-env-bar {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preset-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.preset-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-right: 2px;
+}
+
+.preset-chip {
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.73rem;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.preset-chip:hover {
+  color: var(--text-main);
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.btn-swap {
+  background: var(--bg-sub);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.btn-swap:hover {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+.env-controls-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+@media (max-width: 960px) {
+  .env-controls-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.env-block {
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+}
+
+/* 共通コントロール部品 */
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 0.78rem;
+}
+
+.slider-title {
+  color: var(--text-muted);
+}
+
+.slider-val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--side-accent, #7dd3fc);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--side-primary, #38bdf8) 0%,
+    var(--side-primary, #38bdf8) var(--pct, 50%),
+    rgba(148, 163, 184, 0.22) var(--pct, 50%),
+    rgba(148, 163, 184, 0.22) 100%
+  );
+  outline: none;
+  cursor: pointer;
+  margin: 4px 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--side-accent, #7dd3fc);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 8px var(--side-glow, rgba(56, 189, 248, 0.35));
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--side-accent, #7dd3fc);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 8px var(--side-glow, rgba(56, 189, 248, 0.35));
+  cursor: pointer;
+}
+
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.67rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.model-radio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.choice-chip {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 5px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+
+.choice-chip:hover {
+  color: var(--text-main);
+  border-color: var(--side-border, rgba(56, 189, 248, 0.5));
+}
+
+.choice-chip.active {
+  background: var(--side-primary, #0284c7);
+  color: var(--side-on, #ffffff);
+  border-color: var(--side-primary, #0284c7);
+  box-shadow: 0 0 10px var(--side-glow, rgba(56, 189, 248, 0.25));
+}
+
+.choice-chip.small {
+  padding: 3px 8px;
+  font-size: 0.71rem;
+}
+
+.choice-chip:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* 2術入力グリッド */
+.dual-spell-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 1020px) {
+  .dual-spell-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+}
+
+.spell-card[data-side="a"] {
+  --side-primary: var(--el-a-primary);
+  --side-accent: var(--el-a-accent);
+  --side-glow: var(--el-a-glow);
+  --side-surface: var(--el-a-surface);
+  --side-border: var(--el-a-border);
+  --side-on: var(--el-a-on);
+  border-top: 3px solid var(--side-primary);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25), 0 0 18px var(--side-glow);
+}
+
+.spell-card[data-side="b"] {
+  --side-primary: var(--el-b-primary);
+  --side-accent: var(--el-b-accent);
+  --side-glow: var(--el-b-glow);
+  --side-surface: var(--el-b-surface);
+  --side-border: var(--el-b-border);
+  --side-on: var(--el-b-on);
+  border-top: 3px solid var(--side-primary);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25), 0 0 18px var(--side-glow);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 11px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.side-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--side-surface);
+  border: 1px solid var(--side-border);
+  color: var(--side-accent);
+}
+
+.panel-tag {
+  font-size: 0.73rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--side-surface, rgba(56, 189, 248, 0.12));
+  border: 1px solid var(--side-border, rgba(56, 189, 248, 0.4));
+  color: var(--side-accent, #7dd3fc);
+  font-weight: 600;
+}
+
+.mode-tabs {
+  display: inline-flex;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tab-btn.active {
+  background: var(--side-primary, #0284c7);
+  color: var(--side-on, #ffffff);
+}
+
+/* カード内コンパクトパーサ */
+.compact-parser {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.parser-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.parser-input:focus {
+  border-color: var(--side-primary);
+}
+
+.btn-primary {
+  background: var(--side-primary, #0284c7);
+  color: var(--side-on, #ffffff);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  color: var(--text-main);
+  border-color: var(--side-border, #38bdf8);
+}
+
+.parser-feedback {
+  margin-bottom: 8px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+}
+
+.parser-feedback.ok {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.parser-feedback.warn {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #fcd34d;
+}
+
+.parser-feedback.err {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+/* 9属性コンパクト選択 */
+.control-block {
+  margin-bottom: 11px;
+}
+
+.block-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.79rem;
+}
+
+.block-label-row label {
+  font-weight: 600;
+}
+
+.value-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--side-accent);
+  background: var(--side-surface);
+  border: 1px solid var(--side-border);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.element-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.element-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 0.77rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+
+.element-btn:hover {
+  border-color: var(--side-border);
+}
+
+.element-btn.active {
+  background: var(--side-surface);
+  border-color: var(--side-primary);
+  box-shadow: inset 0 0 0 1px var(--side-primary);
+}
+
+.el-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.el-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.el-raw {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.affinity-bar {
+  margin-top: 6px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.affinity-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.affinity-key.strong-enemy {
+  color: #fca5a5;
+  font-weight: 700;
+}
+
+.affinity-key.weak-enemy {
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.affinity-note {
+  color: var(--text-dim);
+  font-size: 0.69rem;
+}
+
+/* 強度・効果・対象 */
+.sub-box {
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 9px 11px;
+}
+
+.sub-box.compact {
+  margin-top: 7px;
+  padding: 7px 10px;
+}
+
+.chip-row {
+  display: grid;
+  gap: 5px;
+}
+
+.chip-row.three-col {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.chip-row.four-col {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.chip-row.five-col {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+@media (max-width: 560px) {
+  .chip-row.five-col,
+  .chip-row.four-col {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.effect-target-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-env-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .mini-env-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mini-env-item {
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 9px;
+}
+
+.mini-env-item .slider-header {
+  font-size: 0.72rem;
+  margin-bottom: 2px;
+}
+
+.mini-env-item .slider-val {
+  font-size: 0.72rem;
+}
+
+/* 折りたたみ補助セクション */
+.compact-details {
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  margin-bottom: 8px;
+}
+
+.compact-details summary {
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  list-style: none;
+}
+
+.compact-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.compact-details summary:hover {
+  color: var(--side-accent);
+}
+
+.compact-details-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sub-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.modifier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+@media (max-width: 560px) {
+  .modifier-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.mod-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mod-chip:hover:not(:disabled) {
+  border-color: var(--side-border);
+}
+
+.mod-chip.active {
+  background: var(--side-surface);
+  border-color: var(--side-primary);
+}
+
+.mod-chip:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.mod-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.mod-fe {
+  color: var(--side-accent);
+}
+
+.mod-desc {
+  font-size: 0.67rem;
+  color: var(--text-muted);
+}
+
+.mod-excl {
+  font-size: 0.61rem;
+  color: var(--text-dim);
+}
+
+.inline-note {
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #bae6fd;
+  font-size: 0.71rem;
+}
+
+/* 対抗術式切替パネル（術B） */
+.counter-mode-box {
+  background: var(--bg-sub);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.counter-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.counter-select-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.counter-select-btn.active {
+  background: var(--side-surface);
+  border-color: var(--side-primary);
+  box-shadow: inset 0 0 0 1px var(--side-primary);
+}
+
+.counter-select-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cs-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cs-mult {
+  font-family: var(--font-mono);
+  color: var(--side-accent);
+  font-size: 0.74rem;
+}
+
+.cs-sub {
+  font-size: 0.69rem;
+  color: var(--text-muted);
+}
+
+.counter-detail-preview {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 0.77rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.counter-detail-spell {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+/* カード下部サマリー */
+.spell-summary-footer {
+  background: var(--bg-input);
+  border: 1px solid var(--side-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+
+.footer-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.badge-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.status-badge.normal { background: var(--badge-normal-bg); color: var(--badge-normal-fg); border: 1px solid var(--badge-normal-bd); }
+.status-badge.rare { background: var(--badge-rare-bg); color: var(--badge-rare-fg); border: 1px solid var(--badge-rare-bd); }
+.status-badge.warn { background: var(--badge-warn-bg); color: var(--badge-warn-fg); border: 1px solid var(--badge-warn-bd); }
+.status-badge.forbidden { background: var(--badge-forbid-bg); color: var(--badge-forbid-fg); border: 1px solid var(--badge-forbid-bd); }
+.status-badge.severe { background: var(--badge-severe-bg); color: var(--badge-severe-fg); border: 1px solid var(--badge-severe-bd); }
+
+.incantation-mini {
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--side-accent);
+  word-break: break-word;
+}
+
+.incantation-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.mini-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+@media (max-width: 520px) {
+  .mini-metrics-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.mini-metric {
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 5px 7px;
+}
+
+.mini-metric.is-reference {
+  opacity: 0.68;
+  border-style: dashed;
+}
+
+.mini-metric-lbl {
+  font-size: 0.66rem;
+  color: var(--text-dim);
+}
+
+.mini-metric-val {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* 衝突ダッシュボード */
+.collision-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.diff-summary-box {
+  padding: 10px 13px;
+  border-radius: var(--radius-md);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+}
+
+.diff-summary-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fcd34d;
+  margin-bottom: 6px;
+}
+
+.diff-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.diff-summary-table th,
+.diff-summary-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  text-align: right;
+}
+
+.diff-summary-table th:first-child,
+.diff-summary-table td:first-child {
+  text-align: left;
+  color: var(--text-muted);
+}
+
+.diff-summary-table th {
+  color: var(--text-dim);
+}
+
+.metric-diff {
+  margin-top: 4px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+}
+
+.metric-diff.matched {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.25);
+  color: #6ee7b7;
+}
+
+/* 勝敗バナー・対向ゲージ */
+.winner-panel {
+  border-top: 3px solid var(--win-primary);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 0 22px var(--win-glow);
+}
+
+.winner-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--win-surface);
+  border: 1px solid var(--win-border);
+  margin-bottom: 12px;
+}
+
+.winner-headline {
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: var(--win-accent);
+}
+
+.winner-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.rule-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  border: 1px solid var(--win-border);
+  color: var(--text-main);
+}
+
+.energy-gauge-box {
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+  margin-bottom: 12px;
+}
+
+.gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  margin-bottom: 6px;
+}
+
+.gauge-track {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-half {
+  height: 16px;
+  background: var(--bg-input);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+}
+
+.bar-half.left {
+  justify-content: flex-end;
+}
+
+.bar-half.right {
+  justify-content: flex-start;
+}
+
+.bar-fill-a {
+  height: 100%;
+  background: linear-gradient(90deg, var(--el-a-accent), var(--el-a-primary));
+  transition: width 0.25s ease;
+}
+
+.bar-fill-b {
+  height: 100%;
+  background: linear-gradient(90deg, var(--el-b-primary), var(--el-b-accent));
+  transition: width 0.25s ease;
+}
+
+.gauge-center {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--win-accent);
+  white-space: nowrap;
+}
+
+.formula-box {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  color: var(--text-main);
+}
+
+.formula-note {
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* 再評価・ダメージ軽減・Noi グリッド */
+.result-three-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1080px) {
+  .result-three-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kpi-item {
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.kpi-item.highlight {
+  border-left: 3px solid var(--win-primary);
+}
+
+.kpi-item.is-reference {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.kpi-lbl {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.kpi-val {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 2px;
+}
+
+.kpi-val .unit {
+  font-size: 0.78rem;
+  color: var(--win-accent);
+}
+
+.kpi-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.ref-tag {
+  font-size: 0.65rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+
+/* コスト比較＆対抗術比較 */
+.cost-compare-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 720px) {
+  .cost-compare-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.counter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .counter-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .counter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.counter-item {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.counter-item.best {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.counter-item.disabled {
+  opacity: 0.5;
+}
+
+.counter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.counter-cost {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.counter-spell {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #7dd3fc;
+  word-break: break-word;
+}
+
+.counter-sub {
+  font-size: 0.67rem;
+  color: var(--text-dim);
+  word-break: break-word;
+}
+
+/* 最安迎撃探索・完封ナビ・SVGグラフ */
+.tactical-split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 14px;
+}
+
+@media (max-width: 1060px) {
+  .tactical-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.boundary-box {
+  background: var(--bg-sub);
+  border: 1px solid var(--el-b-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.boundary-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--el-b-accent);
+  margin-bottom: 4px;
+}
+
+.boundary-main {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.boundary-sub {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.search-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.defense-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.defense-table th,
+.defense-table td {
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.defense-table th {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+}
+
+.defense-table td.mono {
+  font-family: var(--font-mono);
+}
+
+.btn-apply-mini {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  border-radius: 5px;
+  padding: 3px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-apply-mini:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.svg-wrap {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 8px;
+}
+
+.collision-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.svg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.steps-details {
+  margin-top: 10px;
+}
+
+.steps-details summary {
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--win-accent);
+}
+
+.formula-steps {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.step-row {
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+.step-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.step-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--win-accent);
+}
+
+.step-math {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-main);
+  word-break: break-all;
+}
+
+.step-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-main">
+        <div class="brand">
+          <div class="dual-sigil">
+            <span class="sigil-pill side-a" id="sigilA">Aro</span>
+            <span class="sigil-vs">VS</span>
+            <span class="sigil-pill side-b" id="sigilB">Sela</span>
+          </div>
+          <div>
+            <h1>Iphcedica 2術衝突シミュレータ <span class="ver-pill">ver 1.0</span></h1>
+            <p class="subtitle">属性相性 ver 2.0 ・ CDE ver 3.1 ・ ERI ver 2.0 ・ コスト ver 2.0 ・ 反転法 ver 2.1 ・ 否定法 ver 2.0 ・ 位相論 ver 1.0 準拠</p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="meta-pill">1度 = 2.0 S / 1分 = 0.500 S</span>
+          <span class="meta-pill" id="modelBadge">方式①: 厳密計算</span>
+        </div>
+      </div>
+
+      <!-- プリセット & 共有空間パラメータ -->
+      <section class="shared-env-bar" aria-label="衝突プリセットと共有環境">
+        <div class="preset-strip">
+          <div class="preset-chips-wrap">
+            <span class="preset-label">代表衝突例 (Case A〜E):</span>
+            <button type="button" class="preset-chip" data-a="Ary_Tellen rito" data-b="Selotte salis">C-1 炎3度 vs 水2度(完封)</button>
+            <button type="button" class="preset-chip" data-a="Ailei wente" data-b="Ogamis elis">A-1 光2度 vs 土1度(通常)</button>
+            <button type="button" class="preset-chip" data-a="Lei_Sadiei wente" data-b="Ogriye elis">A-2 光3度 vs 土2度(通常)</button>
+            <button type="button" class="preset-chip" data-a="Ary_Tellen rito" data-b="Areze elis">B-1 炎3度 vs 炎2度(同属拮抗)</button>
+            <button type="button" class="preset-chip" data-a="Aro Selodis rito" data-b="Aramos elis">B-2 炎4度 vs 炎1度(同属格差)</button>
+            <button type="button" class="preset-chip" data-a="Sei_Lames meis" data-b="Arith elis">C-2 水3度 vs 炎半度(強弱格差)</button>
+            <button type="button" class="preset-chip" data-a="Ailei miles wente" data-b="Urola tholis">D-1 光2度1分 vs 闇2度(相克)</button>
+            <button type="button" class="preset-chip" data-a="Tante_Meila fralotto" data-b="Elun elis">E-1 原力3度 vs 風1度(崩壊)</button>
+            <button type="button" class="preset-chip" data-a="Tante_Meila fralotto" data-b="Elitto ozete elis">E-2 原力3度 vs 風0度1分(残滓)</button>
+          </div>
+          <button type="button" id="swapSpellsBtn" class="btn-swap">術A ⇔ 術B 入替</button>
+        </div>
+
+        <div class="env-controls-grid">
+          <div class="env-block">
+            <div class="slider-header">
+              <label for="nSlider" class="slider-title">共有空間干渉係数 n（ERI理論：0.2 〜 10.0）</label>
+              <span class="slider-val" id="nVal">1.0（一般状態）</span>
+            </div>
+            <input type="range" id="nSlider" min="0.2" max="10.0" step="0.1" value="1.0" />
+            <div class="preset-row" id="nPresetRow">
+              <button type="button" class="choice-chip small" data-n="0.5">0.5 隠密</button>
+              <button type="button" class="choice-chip small" data-n="0.8">0.8 減衰</button>
+              <button type="button" class="choice-chip small active" data-n="1.0">1.0 一般</button>
+              <button type="button" class="choice-chip small" data-n="2.0">2.0 攻城</button>
+              <button type="button" class="choice-chip small" data-n="5.0">5.0 極限</button>
+              <button type="button" class="choice-chip small" data-n="10.0">10.0 超極限</button>
+            </div>
+          </div>
+
+          <div class="env-block">
+            <div class="slider-header">
+              <span class="slider-title">演算モデル選択（相互変換式 ver 2.0）</span>
+              <span class="slider-val">非①時は厳密値との差・比率を表示</span>
+            </div>
+            <div class="model-radio-grid" id="calcModelRow">
+              <button type="button" class="choice-chip active" data-model="1">方式① 厳密計算</button>
+              <button type="button" class="choice-chip" data-model="2">方式② K=1 近似</button>
+              <button type="button" class="choice-chip" data-model="3">方式③ 4乗補正無視</button>
+              <button type="button" class="choice-chip" data-model="4">方式④ 完全線形</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <!-- 上段：術A vs 術B コンパクト入力エリア -->
+    <section class="dual-spell-grid" aria-label="衝突術式入力">
+      <!-- 術Aカード -->
+      <article class="panel spell-card" data-side="a">
+        <div class="panel-header">
+          <h2><span class="side-tag">術A</span> 先攻・攻撃側など</h2>
+          <span class="panel-tag" id="systemTagA">第二後句・熱系列</span>
+        </div>
+
+        <div class="compact-parser">
+          <input type="text" id="parseInputA" class="parser-input" placeholder="術A 詠唱文（大小文字不問 例: Ary_Tellen rito）" autocomplete="off" spellcheck="false" />
+          <button type="button" id="parseBtnA" class="btn-primary">反映</button>
+        </div>
+        <div id="parseFeedbackA" class="parser-feedback" hidden></div>
+
+        <div class="control-block">
+          <div class="block-label-row">
+            <label>属性（全9属性）</label>
+            <span class="value-chip" id="elementInfoChipA">炎 (Aro) / F₁ = 1.0</span>
+          </div>
+          <div class="element-grid" id="elementGridA"></div>
+          <div class="affinity-bar" id="affinityBarA"></div>
+        </div>
+
+        <div class="control-block">
+          <div class="sub-box">
+            <div class="slider-header">
+              <span class="slider-title">入力魔力量 A<sub>in,A</sub>（0度1分 〜 10度2分）</span>
+              <span class="slider-val" id="ainValA">6.0 S (3度0分)</span>
+            </div>
+            <input type="range" id="ainSliderA" min="0.5" max="21.0" step="0.5" value="6.0" />
+            <div class="slider-ticks">
+              <span>0.5S (0度1分)</span>
+              <span>2.0S (1度)</span>
+              <span>4.0S (2度)</span>
+              <span>6.0S (3度)</span>
+              <span>21.0S (10度2分)</span>
+            </div>
+          </div>
+        </div>
+
+        <details class="compact-details" id="builderDetailsA">
+          <summary>
+            <span>構文組立（倍数詞・4〜10度高次詞・細度詞）</span>
+            <span id="builderToggleSummaryA">直感スライダー中</span>
+          </summary>
+          <div class="compact-details-body">
+            <div class="mode-tabs" role="tablist">
+              <button type="button" class="tab-btn active" id="modeIntuitiveBtnA">直感モード</button>
+              <button type="button" class="tab-btn" id="modeBuilderBtnA">構文組立モード</button>
+            </div>
+            <div>
+              <span class="sub-label">前置倍数詞（案B：乗算優先）</span>
+              <div class="chip-row five-col" id="multiplierRowA"></div>
+            </div>
+            <div>
+              <div class="slider-header">
+                <span class="sub-label">基準度数（半度 〜 10度）</span>
+                <span class="slider-val" id="builderDegValA">3度 (6.0 S)</span>
+              </div>
+              <input type="range" id="builderDegSliderA" min="0" max="10" step="1" value="3" />
+            </div>
+            <div>
+              <span class="sub-label">細度詞（1分 = 0.500 S）</span>
+              <div class="chip-row four-col" id="subModRowA"></div>
+            </div>
+            <div id="builderHintA" class="inline-note" hidden></div>
+          </div>
+        </details>
+
+        <div class="control-block">
+          <div class="block-label-row">
+            <label>効果・対象（攻撃→敵1人 / 防御→自分）</label>
+            <span class="value-chip" id="suffixChipA">rito / 敵1人攻撃</span>
+          </div>
+          <div class="effect-target-grid">
+            <div class="chip-row three-col" id="effectRowA">
+              <button type="button" class="choice-chip active" data-effect="attack">攻撃</button>
+              <button type="button" class="choice-chip" data-effect="defense">防御</button>
+              <button type="button" class="choice-chip" data-effect="barrier">結界</button>
+            </div>
+            <div class="chip-row five-col" id="targetRowA">
+              <button type="button" class="choice-chip" data-target="self">自分</button>
+              <button type="button" class="choice-chip" data-target="ally_all">味方全体</button>
+              <button type="button" class="choice-chip active" data-target="enemy_one">敵1人</button>
+              <button type="button" class="choice-chip" data-target="enemy_all">敵全体</button>
+              <button type="button" class="choice-chip" data-target="field_all">場全体</button>
+            </div>
+          </div>
+          <div class="sub-box compact" id="targetCountBoxA" hidden>
+            <div class="slider-header">
+              <span class="slider-title" id="targetCountLabelA">対象人数 N（F₂ = N × 1.0）</span>
+              <span class="slider-val" id="targetCountValA">3 人</span>
+            </div>
+            <input type="range" id="targetCountSliderA" min="1" max="50" step="1" value="3" />
+          </div>
+          <div class="sub-box compact" id="barrierDurationBoxA" hidden>
+            <div class="slider-header">
+              <span class="slider-title">結界持続時間 t<sub>fra</sub>（F₃ = t<sub>fra</sub>）</span>
+              <span class="slider-val" id="barrierDurationValA">1.0 フラリス</span>
+            </div>
+            <input type="range" id="barrierDurationSliderA" min="0.5" max="20.0" step="0.5" value="1.0" />
+          </div>
+        </div>
+
+        <details class="compact-details" id="modDetailsA">
+          <summary>
+            <span>一般・結界修飾詞（相反排他 / 場全体6種は1つのみ）</span>
+            <span id="modSummaryTagA">Fₑ = 1.00（なし）</span>
+          </summary>
+          <div class="compact-details-body">
+            <div class="modifier-grid" id="modGridA"></div>
+            <div id="modHintA" class="inline-note" hidden></div>
+          </div>
+        </details>
+
+        <div class="control-block">
+          <div class="mini-env-grid">
+            <div class="mini-env-item">
+              <div class="slider-header">
+                <span>固定値 H<sub>A</sub></span>
+                <span class="slider-val" id="hValA">1.00</span>
+              </div>
+              <input type="range" id="hSliderA" min="0.50" max="3.00" step="0.05" value="1.00" />
+            </div>
+            <div class="mini-env-item">
+              <div class="slider-header">
+                <span>位相 G<sub>A</sub></span>
+                <span class="slider-val" id="gValA">90.0°</span>
+              </div>
+              <input type="range" id="gSliderA" min="0" max="90" step="0.5" value="90" />
+            </div>
+            <div class="mini-env-item">
+              <div class="slider-header">
+                <span>状況補正 F<sub>sA</sub></span>
+                <span class="slider-val" id="fsValA">1.00</span>
+              </div>
+              <input type="range" id="fsSliderA" min="0.50" max="3.00" step="0.05" value="1.00" />
+            </div>
+          </div>
+        </div>
+
+        <div class="spell-summary-footer">
+          <div class="footer-top-row">
+            <div class="badge-strip" id="badgeStripA"></div>
+            <button type="button" id="copyBtnA" class="btn-ghost">コピー</button>
+          </div>
+          <div class="incantation-mini" id="incantationA">Ary_Tellen rito</div>
+          <div class="incantation-desc" id="incantationDescA">炎・3度0分（6.0 S） / 敵1人・攻撃</div>
+          <div class="mini-metrics-row">
+            <div class="mini-metric">
+              <div class="mini-metric-lbl">エネルギー E<sub>A</sub></div>
+              <div class="mini-metric-val" id="outEA">13.30 R</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mini-metric-lbl">コスト C<sub>A</sub></div>
+              <div class="mini-metric-val" id="outCA">10.99 Ar</div>
+            </div>
+            <div class="mini-metric" id="outDMiniCardA">
+              <div class="mini-metric-lbl">素通し威力 D<sub>A</sub> <span id="outDRefA" class="ref-tag" hidden>参考</span></div>
+              <div class="mini-metric-val" id="outDA">63.92 T</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mini-metric-lbl">出力 A<sub>out,A</sub> / F<sub>A</sub></div>
+              <div class="mini-metric-val" id="outAoutA">5.158 S (F=1.00)</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 術Bカード -->
+      <article class="panel spell-card" data-side="b">
+        <div class="panel-header">
+          <h2><span class="side-tag">術B</span> 迎撃・防御・対抗側</h2>
+          <div class="mode-tabs" role="tablist">
+            <button type="button" class="tab-btn active" id="bModeBaseBtn">基底法で迎撃</button>
+            <button type="button" class="tab-btn" id="bModeCounterBtn">対抗術式で処理</button>
+          </div>
+        </div>
+
+        <!-- 対抗術式切替モード時 -->
+        <div id="bCounterBox" class="counter-mode-box" hidden>
+          <div class="block-label-row" style="margin-bottom:0;">
+            <label>対抗術式選択（対 術A：基準コスト T = C<sub>A</sub>）</label>
+            <span class="panel-tag">機能1：対基底法術式</span>
+          </div>
+          <div class="counter-choice-grid" id="counterChoiceGrid">
+            <button type="button" class="counter-select-btn active" data-counter="rutesia">
+              <span class="cs-head"><span>ルテシア法 (Rutesia)</span><span class="cs-mult">41/36 T</span></span>
+              <span class="cs-sub">強弱5属性限定・1/3強位転置で完全相殺</span>
+            </button>
+            <button type="button" class="counter-select-btn" data-counter="mittis">
+              <span class="cs-head"><span>半反転法 (Mittis)</span><span class="cs-mult">1.500 T</span></span>
+              <span class="cs-sub">全9属性対応・50%反転同属性相殺</span>
+            </button>
+            <button type="button" class="counter-select-btn" data-counter="noi">
+              <span class="cs-head"><span>否定法 (Noi)</span><span class="cs-mult">(1+A/6) T</span></span>
+              <span class="cs-sub">全9属性対応・魔力構造解体 (Fizzle化)</span>
+            </button>
+            <button type="button" class="counter-select-btn" data-counter="zelis">
+              <span class="cs-head"><span>一般反転 (Zelis)</span><span class="cs-mult">3.000 T</span></span>
+              <span class="cs-sub">全9属性対応・100%奪取し180°反射</span>
+            </button>
+          </div>
+          <div class="counter-detail-preview" id="counterDetailPreview"></div>
+        </div>
+
+        <!-- 基底法迎撃モード時 -->
+        <div id="bBaseInputWrap">
+          <div class="compact-parser">
+            <input type="text" id="parseInputB" class="parser-input" placeholder="術B 詠唱文（大小文字不問 例: Selotte salis）" autocomplete="off" spellcheck="false" />
+            <button type="button" id="parseBtnB" class="btn-primary">反映</button>
+          </div>
+          <div id="parseFeedbackB" class="parser-feedback" hidden></div>
+
+          <div class="control-block">
+            <div class="block-label-row">
+              <label>属性（全9属性）</label>
+              <span class="value-chip" id="elementInfoChipB">水 (Sela) / F₁ = 0.8</span>
+            </div>
+            <div class="element-grid" id="elementGridB"></div>
+            <div class="affinity-bar" id="affinityBarB"></div>
+          </div>
+
+          <div class="control-block">
+            <div class="sub-box">
+              <div class="slider-header">
+                <span class="slider-title">入力魔力量 A<sub>in,B</sub>（0度1分 〜 10度2分）</span>
+                <span class="slider-val" id="ainValB">4.0 S (2度0分)</span>
+              </div>
+              <input type="range" id="ainSliderB" min="0.5" max="21.0" step="0.5" value="4.0" />
+              <div class="slider-ticks">
+                <span>0.5S (0度1分)</span>
+                <span>2.0S (1度)</span>
+                <span>4.0S (2度)</span>
+                <span>6.0S (3度)</span>
+                <span>21.0S (10度2分)</span>
+              </div>
+            </div>
+          </div>
+
+          <details class="compact-details" id="builderDetailsB">
+            <summary>
+              <span>構文組立（倍数詞・4〜10度高次詞・細度詞）</span>
+              <span id="builderToggleSummaryB">直感スライダー中</span>
+            </summary>
+            <div class="compact-details-body">
+              <div class="mode-tabs" role="tablist">
+                <button type="button" class="tab-btn active" id="modeIntuitiveBtnB">直感モード</button>
+                <button type="button" class="tab-btn" id="modeBuilderBtnB">構文組立モード</button>
+              </div>
+              <div>
+                <span class="sub-label">前置倍数詞（案B：乗算優先）</span>
+                <div class="chip-row five-col" id="multiplierRowB"></div>
+              </div>
+              <div>
+                <div class="slider-header">
+                  <span class="sub-label">基準度数（半度 〜 10度）</span>
+                  <span class="slider-val" id="builderDegValB">2度 (4.0 S)</span>
+                </div>
+                <input type="range" id="builderDegSliderB" min="0" max="10" step="1" value="2" />
+              </div>
+              <div>
+                <span class="sub-label">細度詞（1分 = 0.500 S）</span>
+                <div class="chip-row four-col" id="subModRowB"></div>
+              </div>
+              <div id="builderHintB" class="inline-note" hidden></div>
+            </div>
+          </details>
+
+          <div class="control-block">
+            <div class="block-label-row">
+              <label>効果・対象（攻撃→敵1人 / 防御→自分）</label>
+              <span class="value-chip" id="suffixChipB">salis / 自分防御</span>
+            </div>
+            <div class="effect-target-grid">
+              <div class="chip-row three-col" id="effectRowB">
+                <button type="button" class="choice-chip" data-effect="attack">攻撃</button>
+                <button type="button" class="choice-chip active" data-effect="defense">防御</button>
+                <button type="button" class="choice-chip" data-effect="barrier">結界</button>
+              </div>
+              <div class="chip-row five-col" id="targetRowB">
+                <button type="button" class="choice-chip active" data-target="self">自分</button>
+                <button type="button" class="choice-chip" data-target="ally_all">味方全体</button>
+                <button type="button" class="choice-chip" data-target="enemy_one">敵1人</button>
+                <button type="button" class="choice-chip" data-target="enemy_all">敵全体</button>
+                <button type="button" class="choice-chip" data-target="field_all">場全体</button>
+              </div>
+            </div>
+            <div class="sub-box compact" id="targetCountBoxB" hidden>
+              <div class="slider-header">
+                <span class="slider-title" id="targetCountLabelB">対象人数 N（F₂ = N × 1.0）</span>
+                <span class="slider-val" id="targetCountValB">3 人</span>
+              </div>
+              <input type="range" id="targetCountSliderB" min="1" max="50" step="1" value="3" />
+            </div>
+            <div class="sub-box compact" id="barrierDurationBoxB" hidden>
+              <div class="slider-header">
+                <span class="slider-title">結界持続時間 t<sub>fra</sub>（F₃ = t<sub>fra</sub>）</span>
+                <span class="slider-val" id="barrierDurationValB">1.0 フラリス</span>
+              </div>
+              <input type="range" id="barrierDurationSliderB" min="0.5" max="20.0" step="0.5" value="1.0" />
+            </div>
+          </div>
+
+          <details class="compact-details" id="modDetailsB">
+            <summary>
+              <span>一般・結界修飾詞（相反排他 / 場全体6種は1つのみ）</span>
+              <span id="modSummaryTagB">Fₑ = 1.00（なし）</span>
+            </summary>
+            <div class="compact-details-body">
+              <div class="modifier-grid" id="modGridB"></div>
+              <div id="modHintB" class="inline-note" hidden></div>
+            </div>
+          </details>
+
+          <div class="control-block">
+            <div class="mini-env-grid">
+              <div class="mini-env-item">
+                <div class="slider-header">
+                  <span>固定値 H<sub>B</sub></span>
+                  <span class="slider-val" id="hValB">1.00</span>
+                </div>
+                <input type="range" id="hSliderB" min="0.50" max="3.00" step="0.05" value="1.00" />
+              </div>
+              <div class="mini-env-item">
+                <div class="slider-header">
+                  <span>位相 G<sub>B</sub></span>
+                  <span class="slider-val" id="gValB">90.0°</span>
+                </div>
+                <input type="range" id="gSliderB" min="0" max="90" step="0.5" value="90" />
+              </div>
+              <div class="mini-env-item">
+                <div class="slider-header">
+                  <span>状況補正 F<sub>sB</sub></span>
+                  <span class="slider-val" id="fsValB">1.00</span>
+                </div>
+                <input type="range" id="fsSliderB" min="0.50" max="3.00" step="0.05" value="1.00" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spell-summary-footer">
+          <div class="footer-top-row">
+            <div class="badge-strip" id="badgeStripB"></div>
+            <button type="button" id="copyBtnB" class="btn-ghost">コピー</button>
+          </div>
+          <div class="incantation-mini" id="incantationB">Selotte salis</div>
+          <div class="incantation-desc" id="incantationDescB">水・2度0分（4.0 S） / 自分・防御</div>
+          <div class="mini-metrics-row">
+            <div class="mini-metric">
+              <div class="mini-metric-lbl" id="lblEB">エネルギー E<sub>B</sub></div>
+              <div class="mini-metric-val" id="outEB">7.41 R</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mini-metric-lbl">コスト C<sub>B</sub></div>
+              <div class="mini-metric-val" id="outCB">3.73 Ar</div>
+            </div>
+            <div class="mini-metric" id="outDMiniCardB">
+              <div class="mini-metric-lbl">威力 D<sub>B</sub> <span id="outDRefB" class="ref-tag">参考</span></div>
+              <div class="mini-metric-val" id="outDB">17.30 T</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mini-metric-lbl" id="lblAoutB">出力 A<sub>out,B</sub> / F<sub>B</sub></div>
+              <div class="mini-metric-val" id="outAoutB">3.851 S (F=0.80)</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 下段：衝突演算・戦術分析ダッシュボード -->
+    <main class="collision-dashboard">
+      <!-- 厳密計算以外のときのずれサマリー -->
+      <section id="exactDiffSummary" class="diff-summary-box" hidden></section>
+
+      <!-- 1. 勝敗・適用ルール・対向ゲージ -->
+      <section class="panel winner-panel" id="winnerPanel">
+        <div class="winner-banner">
+          <div>
+            <div class="winner-headline" id="winnerHeadline">術B（水・2度）勝利・完全完封</div>
+            <div class="winner-sub" id="winnerSub">1対2相殺により術A（炎・3度）を完全消去し、残存エネルギー 0.76 R を保持</div>
+          </div>
+          <span class="rule-pill" id="rulePill">規則(3) 強弱相性（強勝: 1対2相殺）</span>
+        </div>
+
+        <div class="energy-gauge-box">
+          <div class="gauge-labels">
+            <span id="gaugeLabelA">術A: 13.30 R (必要迎撃: 6.65 R)</span>
+            <span id="gaugeLabelB">術B: 7.41 R (勝者・残 0.76 R)</span>
+          </div>
+          <div class="gauge-track">
+            <div class="bar-half left"><div class="bar-fill-a" id="barFillA" style="width:100%"></div></div>
+            <span class="gauge-center" id="gaugeCenter">E_rem = 0.76 R</span>
+            <div class="bar-half right"><div class="bar-fill-b" id="barFillB" style="width:55.7%"></div></div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div id="collisionFormulaMain">E_rem = E_強 - 0.5 × E_弱 = 7.4148 - 0.5 × 13.3029 = 0.7633 [R]</div>
+          <div class="formula-note" id="collisionFormulaNote">拮抗比・相殺余裕などの補足</div>
+        </div>
+
+        <details class="steps-details">
+          <summary>計算過程（5大ルール・残滓逆算ステップ）を展開</summary>
+          <div class="formula-steps" id="collisionStepsList"></div>
+        </details>
+      </section>
+
+      <!-- 2. 残滓再評価 / ダメージ軽減評価（機能3） / 残滓Noi（F_勝使用） -->
+      <section class="result-three-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>1. 残存エネルギー・貫通物理量</h2>
+            <span class="panel-tag">ERI ver 2.0</span>
+          </div>
+          <div class="kpi-stack">
+            <div class="kpi-item highlight">
+              <div class="kpi-lbl"><span>残存エネルギー E<sub>rem</sub></span><span id="resRemainRate">残存率 10.3%</span></div>
+              <div class="kpi-val" id="resE">0.76 <span class="unit">R</span></div>
+              <div class="kpi-sub" id="resESub">勝者側: 術B（水）</div>
+              <div class="metric-diff" id="diffResE" hidden></div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-lbl"><span>残存実効出力 A<sub>out,rem</sub> / 実体化 K<sub>rem</sub></span></div>
+              <div class="kpi-val" id="resAout">1.236 <span class="unit">S</span></div>
+              <div class="kpi-sub" id="resKSub">実体化係数 K_rem = 99.99%</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-lbl"><span>物理干渉残滓 J<sub>rem</sub> / 仕事量 W<sub>phys,rem</sub></span></div>
+              <div class="kpi-val" id="resJW">1.24 <span class="unit">Es</span> / 4.55 <span class="unit">kJ</span></div>
+              <div class="kpi-sub" id="resJWSub">1 Es = 3.683 kJ 換算（n = 1.0）</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>2. ダメージ軽減評価（機能3）</h2>
+            <span class="panel-tag">位相論連携</span>
+          </div>
+          <div class="kpi-stack">
+            <div class="kpi-item" id="dmgBeforeCard">
+              <div class="kpi-lbl"><span>術A 素通し直撃威力 D<sub>A</sub></span><span id="dmgBeforeTag" class="ref-tag" hidden>参考</span></div>
+              <div class="kpi-val" id="dmgBefore">63.92 <span class="unit">T</span></div>
+              <div class="kpi-sub" id="dmgBeforeSub">衝突前初期ダメージ (G_A = 90.0°)</div>
+            </div>
+            <div class="kpi-item highlight" id="dmgAfterCard">
+              <div class="kpi-lbl"><span>衝突後の術A貫通威力 D<sub>rem,A</sub></span><span id="dmgAfterTag" class="ref-tag" hidden>参考</span></div>
+              <div class="kpi-val" id="dmgAfter">0.00 <span class="unit">T</span></div>
+              <div class="kpi-sub" id="dmgAfterSub">軽減量 ΔD = 63.92 T（軽減率 100.00%）</div>
+              <div class="metric-diff" id="diffDmgAfter" hidden></div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-lbl"><span>防御コスト効率（1 Ar あたり防いだ威力）</span></div>
+              <div class="kpi-val" id="dmgEfficiency">17.15 <span class="unit">T/Ar</span></div>
+              <div class="kpi-sub" id="dmgEfficiencySub">ΔD / C_B = 63.92 / 3.73</div>
+            </div>
+            <div class="kpi-item" id="dmgReverseBox" hidden>
+              <div class="kpi-lbl"><span id="dmgReverseLabel">術B 余剰反撃 / 反転反射威力</span><span id="dmgReverseTag" class="ref-tag" hidden>参考</span></div>
+              <div class="kpi-val" id="dmgReverseVal">1.27 <span class="unit">T</span></div>
+              <div class="kpi-sub" id="dmgReverseSub">術B側が完封後に与える残余威力</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>3. 残滓の否定法 (Noi) 逆算</h2>
+            <span class="panel-tag">F<sub>勝</sub> 継承</span>
+          </div>
+          <div class="kpi-stack">
+            <div class="kpi-item highlight">
+              <div class="kpi-lbl"><span>残滓否定コスト C<sub>neg</sub></span><span id="noiMultTag">倍率 ×1.21</span></div>
+              <div class="kpi-val" id="noiCostVal">1.20 <span class="unit">Ar</span></div>
+              <div class="kpi-sub" id="noiCostSub">基準負荷 T_rem に勝者側 F_勝 を使用</div>
+              <div class="metric-diff" id="diffNoiCost" hidden></div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-lbl"><span>逆算等価パラメータ（A<sub>rem</sub> / F<sub>勝</sub> / T<sub>rem</sub>）</span></div>
+              <div class="kpi-val" id="noiParamsVal">1.236 <span class="unit">S</span></div>
+              <div class="kpi-sub" id="noiParamsSub">F_勝 = 0.80 Ar/S / T_rem = 0.99 Ar</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-lbl"><span>残滓処理の推奨 Noi 詠唱例</span></div>
+              <div class="kpi-val" id="noiSpellVal">Noi Reth'tel</div>
+              <div class="kpi-sub" id="noiSpellSub">代名詞: Noi iste（A_rem &lt; 2.5 S 捕捉）</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. コスト戦術収支 ＆ 対抗術式コスト比較（機能1連携） -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>4. コスト戦術収支 ＆ 対抗術式（対 術A）比較</h2>
+          <span class="panel-tag">コスト理論 ver 2.0</span>
+        </div>
+
+        <div class="cost-compare-row">
+          <div class="kpi-item">
+            <div class="kpi-lbl"><span>術A 発動コスト C<sub>A</sub></span><span id="costAOverload">過負荷 ×1.83</span></div>
+            <div class="kpi-val" id="costACardVal">10.99 <span class="unit">Ar</span></div>
+            <div class="kpi-sub" id="costACardSub">F_A = 1.00 Ar/S</div>
+            <div class="metric-diff" id="diffCostA" hidden></div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-lbl"><span>術B 消費コスト C<sub>B</sub></span><span id="costBOverload">過負荷 ×1.16</span></div>
+            <div class="kpi-val" id="costBCardVal">3.73 <span class="unit">Ar</span></div>
+            <div class="kpi-sub" id="costBCardSub">F_B = 0.80 Ar/S</div>
+            <div class="metric-diff" id="diffCostB" hidden></div>
+          </div>
+          <div class="kpi-item highlight">
+            <div class="kpi-lbl"><span>戦術コスト収支（C<sub>B</sub> / C<sub>A</sub>）</span><span id="costRatioTag">対A 33.9%</span></div>
+            <div class="kpi-val" id="costVerdictVal">約 1/2.95 のコストで完封</div>
+            <div class="kpi-sub" id="costVerdictSub">敵にのみ高過負荷を強いる優位交換</div>
+          </div>
+        </div>
+
+        <div class="counter-grid" id="counterCompareGrid"></div>
+      </section>
+
+      <!-- 4. 最安迎撃術探索（機能2）・完封ライン ＋ SVG推移グラフ -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>5. 完封ライン提案・最安迎撃探索 Top 5（機能2）＆ E<sub>rem</sub> 推移グラフ</h2>
+          <span class="panel-tag">全9属性 × 42段階探索</span>
+        </div>
+
+        <div class="tactical-split-grid">
+          <div>
+            <div class="boundary-box" id="boundaryBox">
+              <div class="boundary-title" id="boundaryTitle">選択中の術B属性（水）における対 術A 完封ライン</div>
+              <div class="boundary-main" id="boundaryMain">必要境界 E_B* = 6.65 R → 最小完封: Selotte ozete salis (3.5 S / 3.07 Ar)</div>
+              <div class="boundary-sub" id="boundarySub">連続理論値 A_in,B* = 3.74 S（H_B = 1.00, n = 1.0）</div>
+            </div>
+
+            <div class="search-toolbar">
+              <span class="sub-label" style="margin:0; font-weight:700;">最安完封迎撃 Top 5（基底法・全属性）</span>
+              <div class="mode-tabs" id="searchScopeRow" role="tablist">
+                <button type="button" class="tab-btn active" data-scope="standard">標準単体防御 (F₂=F₃=Fₑ=1)</button>
+                <button type="button" class="tab-btn" data-scope="keepB">術B現在負荷を維持</button>
+              </div>
+            </div>
+
+            <table class="defense-table">
+              <thead>
+                <tr>
+                  <th>順位</th>
+                  <th>属性 / ルール</th>
+                  <th>最短完封詠唱例</th>
+                  <th>強度</th>
+                  <th>コスト C<sub>B</sub> (対C<sub>A</sub>)</th>
+                  <th>余剰</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="defenseRankBody"></tbody>
+            </table>
+          </div>
+
+          <div>
+            <div class="svg-wrap">
+              <svg id="collisionSvg" class="collision-svg" viewBox="0 0 760 295" role="img" aria-label="相手強度に対する残存エネルギーE_rem推移グラフ"></svg>
+            </div>
+            <div class="svg-legend">
+              <span><span class="legend-dot" id="svgDotA" style="background:var(--el-a-primary)"></span>正側 (+E<sub>rem</sub>): 術A貫通</span>
+              <span><span class="legend-dot" id="svgDotB" style="background:var(--el-b-primary)"></span>負側 (−E<sub>rem</sub>): 術B逆転貫通</span>
+              <span><span class="legend-dot" style="background:#facc15"></span>○ 現在点 A<sub>in,B</sub> / ★ 完封境界点</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+/* ============================================================================
+ * 魔術言語 Iphcedica — 2術衝突シミュレータ
+ * - **Version**: 1.0
+ * 準拠仕様:
+ *   - 属性相性・エネルギー論 ver 2.0 / CDE理論 ver 3.1 / ERI理論 ver 2.0
+ *   - コスト理論 ver 2.0 / 相互変換式 ver 2.0 / ダメージ位相論 ver 1.0
+ *   - 基底法基礎 ver 2.0 / 強度調整論 ver 2.0 / 基本修飾詞一覧 ver 2.0
+ *   - 転換法 ver 2.1 / 反転法 ver 2.1 / 否定法 ver 2.0 / 目的語セレクタ ver 2.0
+ * ============================================================================ */
+
+'use strict';
+
+// ============================================================================
+// 1. 辞書データ・物理定数定義
+// ============================================================================
+
+const IPHCEDICA_CONSTANTS = Object.freeze({
+  VERSION: '1.0',
+  TAU: 2 * Math.PI, // 6.283185307179586
+  A0: 1.0,          // 基準魔力量 [S]
+  D0: 1.0,          // 基準ダメージ定数 [T]
+  F0: 1.0,          // 基礎負荷量 [Ar/S]
+  L_R: 3.683        // ライエンスティカ定数 [kJ/Es]
+});
+
+const ELEMENTS = Object.freeze({
+  fire: {
+    key: 'fire',
+    name: '炎',
+    F1: 1.0,
+    group: 2,
+    systemName: '第二後句・熱系列',
+    hasWeaknessCycle: true,
+    rutesiaRoute: '原力 (ta) → 水 (Sela)',
+    affinity: {
+      strongAgainst: ['氷 (Iste)'],
+      weakAgainst: ['水 (Sela)'],
+      note: '熱系列三すくみ（水 ＞ 炎 ＞ 氷 ＞ 水）'
+    },
+    prefixes: { raw: 'Aro', half: 'Arith', 1: 'Aramos', 2: 'Areze', 3: 'Ary_Tellen' },
+    aliases: { raw: [], 3: [] },
+    theme: {
+      primary: '#ef4444',
+      accent: '#fb923c',
+      glow: 'rgba(239, 68, 68, 0.28)',
+      surface: 'rgba(239, 68, 68, 0.11)',
+      border: 'rgba(239, 68, 68, 0.52)',
+      onPrimary: '#ffffff'
+    }
+  },
+  ice: {
+    key: 'ice',
+    name: '氷',
+    F1: 1.0,
+    group: 2,
+    systemName: '第二後句・熱系列',
+    hasWeaknessCycle: true,
+    rutesiaRoute: '原力 (ta) → 炎 (Aro)',
+    affinity: {
+      strongAgainst: ['水 (Sela)'],
+      weakAgainst: ['炎 (Aro)'],
+      note: '熱系列三すくみ（水 ＞ 炎 ＞ 氷 ＞ 水）'
+    },
+    prefixes: { raw: 'Iste', half: 'Isa', 1: 'Isiras', 2: 'Izein', 3: 'Ize_Mize' },
+    aliases: { raw: [], 3: [] },
+    theme: {
+      primary: '#06b6d4',
+      accent: '#67e8f9',
+      glow: 'rgba(6, 182, 212, 0.28)',
+      surface: 'rgba(6, 182, 212, 0.11)',
+      border: 'rgba(6, 182, 212, 0.52)',
+      onPrimary: '#082f49'
+    }
+  },
+  wind: {
+    key: 'wind',
+    name: '風',
+    F1: 1.0,
+    group: 2,
+    systemName: '第二後句・地系列',
+    hasWeaknessCycle: true,
+    rutesiaRoute: '原力 (ta) → 土 (Olti)',
+    affinity: {
+      strongAgainst: ['水 (Sela)'],
+      weakAgainst: ['土 (Olti)'],
+      note: '地系列三すくみ（水 ＞ 土 ＞ 風 ＞ 水）'
+    },
+    prefixes: { raw: 'Elen', half: 'Elitto', 1: 'Elun', 2: 'Elasti', 3: 'En_Sadia' },
+    aliases: { raw: [], 3: [] },
+    theme: {
+      primary: '#10b981',
+      accent: '#34d399',
+      glow: 'rgba(16, 185, 129, 0.28)',
+      surface: 'rgba(16, 185, 129, 0.11)',
+      border: 'rgba(16, 185, 129, 0.52)',
+      onPrimary: '#022c22'
+    }
+  },
+  earth: {
+    key: 'earth',
+    name: '土',
+    F1: 1.0,
+    group: 2,
+    systemName: '第二後句・地系列',
+    hasWeaknessCycle: true,
+    rutesiaRoute: '原力 (ta) → 水 (Sela)',
+    affinity: {
+      strongAgainst: ['風 (Elen)'],
+      weakAgainst: ['水 (Sela)'],
+      note: '地系列三すくみ（水 ＞ 土 ＞ 風 ＞ 水）'
+    },
+    prefixes: { raw: 'Olti', half: 'Olato', 1: 'Ogamis', 2: 'Ogriye', 3: 'Olte_Gaia' },
+    aliases: { raw: [], 3: [] },
+    theme: {
+      primary: '#d97706',
+      accent: '#fbbf24',
+      glow: 'rgba(217, 119, 6, 0.28)',
+      surface: 'rgba(217, 119, 6, 0.11)',
+      border: 'rgba(217, 119, 6, 0.52)',
+      onPrimary: '#ffffff'
+    }
+  },
+  water: {
+    key: 'water',
+    name: '水',
+    F1: 0.8,
+    group: 1,
+    systemName: '第一後句・中心特異点',
+    hasWeaknessCycle: true,
+    rutesiaRoute: '原力 (ta) → 氷(Iste) / 風(Elen) / 雷(Volgo)',
+    affinity: {
+      strongAgainst: ['炎 (Aro)', '土 (Olti)'],
+      weakAgainst: ['氷 (Iste)', '風 (Elen)', '雷 (Volgo)'],
+      note: '熱・地両系列の中心特異点'
+    },
+    prefixes: { raw: 'Sela', half: 'Selis', 1: 'Selan', 2: 'Selotte', 3: 'Sei_Lames' },
+    aliases: { raw: [], 3: ['Sel_Lames'] },
+    theme: {
+      primary: '#3b82f6',
+      accent: '#60a5fa',
+      glow: 'rgba(59, 130, 246, 0.30)',
+      surface: 'rgba(59, 130, 246, 0.12)',
+      border: 'rgba(59, 130, 246, 0.55)',
+      onPrimary: '#ffffff'
+    }
+  },
+  lightning: {
+    key: 'lightning',
+    name: '雷',
+    F1: 1.5,
+    group: 1,
+    systemName: '第一後句・対水強位',
+    hasWeaknessCycle: false,
+    rutesiaRoute: null,
+    affinity: {
+      strongAgainst: ['水 (Sela)'],
+      weakAgainst: [],
+      note: '半孤立・対水一方的強位（他7属性とは通常接触）'
+    },
+    prefixes: { raw: 'Volgo', half: 'Venth', 1: 'Viasto', 2: 'Venze', 3: 'Vai_Lectus' },
+    aliases: { raw: [], 3: [] },
+    theme: {
+      primary: '#eab308',
+      accent: '#fde047',
+      glow: 'rgba(234, 179, 8, 0.28)',
+      surface: 'rgba(234, 179, 8, 0.11)',
+      border: 'rgba(234, 179, 8, 0.52)',
+      onPrimary: '#1e1b08'
+    }
+  },
+  light: {
+    key: 'light',
+    name: '光',
+    F1: 1.2,
+    group: 3,
+    systemName: '第三後句・相克関係',
+    hasWeaknessCycle: false,
+    rutesiaRoute: null,
+    affinity: {
+      strongAgainst: [],
+      weakAgainst: [],
+      note: '闇 (Uras) と相克関係（拮抗共鳴増幅：差分が最大2倍）'
+    },
+    prefixes: { raw: 'Frei', half: 'Metlei', 1: 'Granrei', 2: 'Ailei', 3: 'Lei_Sadiei' },
+    aliases: { raw: [], 3: [] },
+    theme: {
+      primary: '#fde047',
+      accent: '#fef9c3',
+      glow: 'rgba(253, 224, 71, 0.28)',
+      surface: 'rgba(253, 224, 71, 0.10)',
+      border: 'rgba(253, 224, 71, 0.55)',
+      onPrimary: '#1e1b08'
+    }
+  },
+  dark: {
+    key: 'dark',
+    name: '闇',
+    F1: 1.2,
+    group: 3,
+    systemName: '第三後句・相克関係',
+    hasWeaknessCycle: false,
+    rutesiaRoute: null,
+    affinity: {
+      strongAgainst: [],
+      weakAgainst: [],
+      note: '光 (Frei) と相克関係（拮抗共鳴増幅：差分が最大2倍）'
+    },
+    prefixes: { raw: 'Uras', half: 'Urande', 1: 'Uritto', 2: 'Urola', 3: 'Uru_Vadme' },
+    aliases: { raw: [], 3: [] },
+    theme: {
+      primary: '#a855f7',
+      accent: '#e879f9',
+      glow: 'rgba(168, 85, 247, 0.32)',
+      surface: 'rgba(168, 85, 247, 0.13)',
+      border: 'rgba(168, 85, 247, 0.56)',
+      onPrimary: '#ffffff'
+    }
+  },
+  force: {
+    key: 'force',
+    name: '原力',
+    F1: 1.0,
+    group: 4,
+    systemName: '第四後句・強弱独立',
+    hasWeaknessCycle: false,
+    rutesiaRoute: null,
+    affinity: {
+      strongAgainst: [],
+      weakAgainst: [],
+      note: '強弱独立（対他8属性で原力勝時、1度以上の接触により1/3へ構造崩壊減衰）'
+    },
+    prefixes: { raw: 'Tanti', half: 'Tasto', 1: 'Teila', 2: 'Tolonze', 3: 'Tante_Meila' },
+    aliases: { raw: ['ta'], 3: [] },
+    theme: {
+      primary: '#94a3b8',
+      accent: '#e2e8f0',
+      glow: 'rgba(148, 163, 184, 0.26)',
+      surface: 'rgba(148, 163, 184, 0.10)',
+      border: 'rgba(148, 163, 184, 0.50)',
+      onPrimary: '#0f172a'
+    }
+  }
+});
+
+const ELEMENT_ORDER = ['fire', 'ice', 'wind', 'earth', 'water', 'lightning', 'light', 'dark', 'force'];
+
+const STRONG_PAIRS = Object.freeze({
+  water: ['fire', 'earth'],
+  fire: ['ice'],
+  ice: ['water'],
+  earth: ['wind'],
+  wind: ['water'],
+  lightning: ['water']
+});
+
+const MULTIPLIERS = Object.freeze([
+  { factor: 1, word: '', label: 'なし(×1)' },
+  { factor: 2, word: 'Figise', label: 'Figise(×2)' },
+  { factor: 3, word: 'Leyzema', label: 'Leyzema(×3)' },
+  { factor: 4, word: 'Figisetta', label: 'Figisetta(×4)' },
+  { factor: 5, word: 'Moltegraze', label: 'Moltegraze(×5)' }
+]);
+
+const BASE_DEGREES = Object.freeze([
+  { index: 0, key: 0.5, aBase: 1.0, label: '半度', highWord: null, generalSelector: 'Iente' },
+  { index: 1, key: 1, aBase: 2.0, label: '1度', highWord: null, generalSelector: 'Edute' },
+  { index: 2, key: 2, aBase: 4.0, label: '2度', highWord: null, generalSelector: 'Hicte' },
+  { index: 3, key: 3, aBase: 6.0, label: '3度', highWord: null, generalSelector: 'Dilissete' },
+  { index: 4, key: 4, aBase: 8.0, label: '4度', highWord: 'Selodis', generalSelector: 'Selodis' },
+  { index: 5, key: 5, aBase: 10.0, label: '5度', highWord: 'Majaria', generalSelector: 'Majaria' },
+  { index: 6, key: 6, aBase: 12.0, label: '6度', highWord: 'Alsenta', generalSelector: 'Alsenta' },
+  { index: 7, key: 7, aBase: 14.0, label: '7度', highWord: 'Lostenstia', generalSelector: 'Lostenstia' },
+  { index: 8, key: 8, aBase: 16.0, label: '8度', highWord: 'Adiflaytens', generalSelector: 'Adiflaytens' },
+  { index: 9, key: 9, aBase: 18.0, label: '9度', highWord: 'Wistengraze', generalSelector: 'Wistengraze' },
+  { index: 10, key: 10, aBase: 20.0, label: '10度', highWord: 'rizetoforze', generalSelector: 'rizetoforze' }
+]);
+
+const SUB_MODIFIERS = Object.freeze({
+  ozete: { key: 'ozete', word: 'ozete', delta: -0.5, label: 'ozete (-1分)' },
+  none: { key: 'none', word: '', delta: 0.0, label: 'なし (±0分)' },
+  miles: { key: 'miles', word: 'miles', delta: 0.5, label: 'miles (+1分)' },
+  istia: { key: 'istia', word: 'istia', delta: 1.0, label: 'istia (+2分)' }
+});
+
+const SUB_MOD_ORDER = ['ozete', 'none', 'miles', 'istia'];
+
+const EFFECT_LABELS = Object.freeze({
+  attack: '攻撃',
+  defense: '防御',
+  barrier: '結界'
+});
+
+const TARGET_META = Object.freeze({
+  self: { key: 'self', label: '自分', isMulti: false },
+  ally_all: { key: 'ally_all', label: '味方全体', isMulti: true },
+  enemy_one: { key: 'enemy_one', label: '敵1人', isMulti: false },
+  enemy_all: { key: 'enemy_all', label: '敵全体', isMulti: true },
+  field_all: { key: 'field_all', label: '場全体', isMulti: true }
+});
+
+const SUFFIX_MATRIX = Object.freeze({
+  1: {
+    attack: { self: 'mei_tellis', ally_all: 'mei_teses', enemy_one: 'meis', enemy_all: 'meze', field_all: 'mei_toladis' },
+    defense: { self: 'salis', ally_all: 'salize', enemy_one: 'sale_mefia', enemy_all: 'sale_mesten', field_all: 'sale_toladis' },
+    barrier: { self: 'gralis', ally_all: 'graze', enemy_one: 'qualen', enemy_all: 'quaze', field_all: 'froistia' }
+  },
+  2: {
+    attack: { self: 'rite_tellis', ally_all: 'rite_teses', enemy_one: 'rito', enemy_all: 'rize', field_all: 'rite_toladis' },
+    defense: { self: 'elis', ally_all: 'elize', enemy_one: 'elle_mefia', enemy_all: 'elle_mesten', field_all: 'elle_toladis' },
+    barrier: { self: 'Elulis', ally_all: 'Eluze', enemy_one: 'qualen', enemy_all: 'quaze', field_all: 'froistia' }
+  },
+  3: {
+    attack: { self: 'wilo_tellis', ally_all: 'wilo_teses', enemy_one: 'wente', enemy_all: 'weze', field_all: 'wilo_toladis' },
+    defense: { self: 'tholis', ally_all: 'tholeze', enemy_one: 'thole_mefia', enemy_all: 'thole_mesten', field_all: 'thole_toladis' },
+    barrier: { self: 'jelis', ally_all: 'jeze', enemy_one: 'qualen', enemy_all: 'quaze', field_all: 'froistia' }
+  },
+  4: {
+    attack: { self: 'anfraze_tellis', ally_all: 'anfraze_teses', enemy_one: 'fralotto', enemy_all: 'fraloze', field_all: 'anfraze_toladis' },
+    defense: { self: 'sasti', ally_all: 'saseze', enemy_one: 'sas_mefia', enemy_all: 'sas_mesten', field_all: 'sas_toladis' },
+    barrier: { self: 'pialis', ally_all: 'pieze', enemy_one: 'qualen', enemy_all: 'quaze', field_all: 'froistia' }
+  }
+});
+
+// ※MaiasによるGロックは実装しない / 相反グループ排他制御
+const MODIFIERS = Object.freeze([
+  { word: 'Legtha', effect: 'attack', fe: 0.4, desc: '高速化', exclusiveGroup: 'atk_speed', exclLabel: '速度系(排他)' },
+  { word: 'Milarito', effect: 'attack', fe: 0.1, desc: '遅延・滞空', exclusiveGroup: 'atk_speed', exclLabel: '速度系(排他)' },
+  { word: 'Ruzen', effect: 'attack', fe: 0.7, desc: '自動索敵', exclusiveGroup: 'atk_homing', exclLabel: '誘導系(排他)' },
+  { word: 'Maias', effect: 'attack', fe: 1.0, desc: '完全追尾', exclusiveGroup: 'atk_homing', exclLabel: '誘導系(排他)' },
+  { word: 'Frostic', effect: 'attack', fe: 0.5, desc: '視認低下', exclusiveGroup: 'atk_stealth', exclLabel: '隠蔽系(排他)' },
+  { word: 'Fros_aden', effect: 'attack', fe: 2.5, desc: '完全不可視', exclusiveGroup: 'atk_stealth', exclLabel: '隠蔽系(排他)' },
+  { word: 'Esse', effect: 'defense', fe: 0.4, desc: '即時展開' },
+  { word: 'Ezore', effect: 'defense', fe: 0.5, desc: '広角展開' },
+  { word: 'Emes', effect: 'defense', fe: 0.6, desc: '貫通減衰' },
+  { word: 'Oltes', effect: 'barrier', fe: 0.3, desc: '魔力感知' },
+  { word: 'Ostem', effect: 'barrier', fe: 0.5, desc: '質量遮断' },
+  { word: 'Olsene', effect: 'barrier', fe: 0.8, desc: '指向性透過' },
+  { word: 'Meddico', effect: 'barrier', fe: 3.0, desc: '全員防御[禁]', requiresFroistia: true, forbidLevel: 'forbidden', exclusiveGroup: 'field_barrier_6', exclLabel: '場全体6種' },
+  { word: 'Leddisen', effect: 'barrier', fe: 3.0, desc: '全員妨害[禁]', requiresFroistia: true, forbidLevel: 'forbidden', exclusiveGroup: 'field_barrier_6', exclLabel: '場全体6種' },
+  { word: 'Teleddis', effect: 'barrier', fe: 3.5, desc: '独裁防衛[禁]', requiresFroistia: true, forbidLevel: 'forbidden', exclusiveGroup: 'field_barrier_6', exclLabel: '場全体6種' },
+  { word: 'Gramostico', effect: 'barrier', fe: 5.5, desc: '彼我逆転[重禁]', requiresFroistia: true, forbidLevel: 'severe', exclusiveGroup: 'field_barrier_6', exclLabel: '場全体6種' },
+  { word: 'Anrize', effect: 'barrier', fe: 0.0, desc: '空間面防御', requiresFroistia: true, isSpatialArea: true, exclusiveGroup: 'field_barrier_6', exclLabel: '場全体6種' },
+  { word: 'Ezerize', effect: 'barrier', fe: 0.0, desc: '空間面妨害', requiresFroistia: true, isSpatialArea: true, exclusiveGroup: 'field_barrier_6', exclLabel: '場全体6種' }
+]);
+
+// ============================================================================
+// 2. 逆引きインデックス構築（大小文字不問）
+// ============================================================================
+
+const LOOKUP = (() => {
+  const multByLower = {};
+  for (const m of MULTIPLIERS) {
+    if (m.word) multByLower[m.word.toLowerCase()] = m;
+  }
+
+  const subModByLower = {};
+  for (const k of SUB_MOD_ORDER) {
+    const s = SUB_MODIFIERS[k];
+    if (s.word) subModByLower[s.word.toLowerCase()] = s;
+  }
+
+  const rawByLower = {};
+  const singlePrefixByLower = {};
+  for (const elKey of ELEMENT_ORDER) {
+    const el = ELEMENTS[elKey];
+    rawByLower[el.prefixes.raw.toLowerCase()] = { elementKey: elKey, isAlias: false, canonical: el.prefixes.raw };
+    for (const al of el.aliases.raw) {
+      rawByLower[al.toLowerCase()] = { elementKey: elKey, isAlias: true, canonical: el.prefixes.raw, matched: al };
+    }
+    for (const dk of ['half', 1, 2, 3]) {
+      const degVal = dk === 'half' ? 0.5 : dk;
+      const word = el.prefixes[dk];
+      singlePrefixByLower[word.toLowerCase()] = {
+        elementKey: elKey,
+        baseDegKey: degVal,
+        canonical: word,
+        isAlias: false
+      };
+    }
+    for (const al of el.aliases[3]) {
+      singlePrefixByLower[al.toLowerCase()] = {
+        elementKey: elKey,
+        baseDegKey: 3,
+        canonical: el.prefixes[3],
+        isAlias: true,
+        matched: al
+      };
+    }
+  }
+
+  const highDegByLower = {};
+  const generalSelectorByLower = {};
+  for (const bd of BASE_DEGREES) {
+    if (bd.highWord) highDegByLower[bd.highWord.toLowerCase()] = bd;
+    generalSelectorByLower[bd.generalSelector.toLowerCase()] = bd;
+  }
+
+  const suffixByLower = {};
+  for (const grp of [1, 2, 3, 4]) {
+    for (const eff of ['attack', 'defense', 'barrier']) {
+      for (const tgt of Object.keys(TARGET_META)) {
+        const w = SUFFIX_MATRIX[grp][eff][tgt];
+        const lower = w.toLowerCase();
+        if (!suffixByLower[lower]) {
+          suffixByLower[lower] = { word: w, effect: eff, target: tgt, groups: [grp] };
+        } else if (!suffixByLower[lower].groups.includes(grp)) {
+          suffixByLower[lower].groups.push(grp);
+        }
+      }
+    }
+  }
+
+  const modByLower = {};
+  for (const mod of MODIFIERS) {
+    modByLower[mod.word.toLowerCase()] = mod;
+  }
+
+  return {
+    multByLower,
+    subModByLower,
+    rawByLower,
+    singlePrefixByLower,
+    highDegByLower,
+    generalSelectorByLower,
+    suffixByLower,
+    modByLower
+  };
+})();
+
+// ============================================================================
+// 3. 純粋単一術式コアロジック（IphcedicaCore）
+// ============================================================================
+
+function getBaseDegreeObj(baseDegKey) {
+  return BASE_DEGREES.find((d) => d.key === baseDegKey) || BASE_DEGREES[1];
+}
+
+function toggleModifierList(currentWords, modWord) {
+  const targetMod = MODIFIERS.find((m) => m.word === modWord);
+  if (!targetMod) return [...currentWords];
+  if (currentWords.includes(modWord)) {
+    return currentWords.filter((w) => w !== modWord);
+  }
+  let next = [...currentWords];
+  if (targetMod.exclusiveGroup) {
+    next = next.filter((w) => {
+      const m = MODIFIERS.find((item) => item.word === w);
+      return !m || m.exclusiveGroup !== targetMod.exclusiveGroup;
+    });
+  }
+  next.push(modWord);
+  return next;
+}
+
+function resolveIntuitiveIntensity(aIn) {
+  const clamped = Math.min(21.0, Math.max(0.5, Math.round(aIn * 2) / 2));
+  if (Math.abs(clamped - 0.5) < 1e-9) {
+    return { multiplier: 1, baseDegKey: 0.5, subModKey: 'ozete', aIn: 0.5 };
+  }
+  if (Math.abs(clamped - 1.0) < 1e-9) {
+    return { multiplier: 1, baseDegKey: 0.5, subModKey: 'none', aIn: 1.0 };
+  }
+  const q = Math.round(clamped * 2);
+  const k = Math.min(10, Math.max(1, Math.floor((q + 1) / 4)));
+  const delta = clamped - 2 * k;
+  let subModKey = 'none';
+  if (Math.abs(delta + 0.5) < 1e-9) subModKey = 'ozete';
+  else if (Math.abs(delta - 0.5) < 1e-9) subModKey = 'miles';
+  else if (Math.abs(delta - 1.0) < 1e-9) subModKey = 'istia';
+
+  return { multiplier: 1, baseDegKey: k, subModKey, aIn: clamped };
+}
+
+function formatDegreeMinute(aIn) {
+  const q = Math.round(aIn * 2);
+  if (Math.abs(aIn - q * 0.5) < 1e-6) {
+    const deg = Math.floor(q / 4);
+    const min = q % 4;
+    if (deg === 0 && min === 2) return '半度 (0度2分)';
+    return `${deg}度${min}分`;
+  }
+  return `約 ${(aIn / 2).toFixed(2)}度`;
+}
+
+function isRareSuffix(effect, target) {
+  if (effect === 'attack') {
+    return target === 'self' || target === 'ally_all' || target === 'field_all';
+  }
+  if (effect === 'defense') {
+    return target === 'enemy_one' || target === 'enemy_all' || target === 'field_all';
+  }
+  return false;
+}
+
+function getEffectiveSpellConfig(sideState) {
+  if (sideState.intensityMode === 'intuitive') {
+    const resolved = resolveIntuitiveIntensity(sideState.intuitiveAin);
+    return {
+      elementKey: sideState.elementKey,
+      multiplier: resolved.multiplier,
+      baseDegKey: resolved.baseDegKey,
+      subModKey: resolved.subModKey,
+      effect: sideState.effect,
+      target: sideState.target,
+      modifiers: sideState.modifiers
+    };
+  }
+  return {
+    elementKey: sideState.elementKey,
+    multiplier: sideState.multiplier,
+    baseDegKey: sideState.baseDegKey,
+    subModKey: sideState.subModKey,
+    effect: sideState.effect,
+    target: sideState.target,
+    modifiers: sideState.modifiers
+  };
+}
+
+function buildSpell(config) {
+  const el = ELEMENTS[config.elementKey] || ELEMENTS.fire;
+  const multObj = MULTIPLIERS.find((m) => m.factor === config.multiplier) || MULTIPLIERS[0];
+  const baseDegObj = getBaseDegreeObj(config.baseDegKey);
+  const subModObj = SUB_MODIFIERS[config.subModKey] || SUB_MODIFIERS.none;
+  const aIn = multObj.factor * baseDegObj.aBase + subModObj.delta;
+
+  const prefixTokens = [];
+  if (multObj.factor > 1) prefixTokens.push(multObj.word);
+  if (baseDegObj.key <= 3) {
+    const pKey = baseDegObj.key === 0.5 ? 'half' : baseDegObj.key;
+    prefixTokens.push(el.prefixes[pKey]);
+  } else {
+    prefixTokens.push(el.prefixes.raw, baseDegObj.highWord);
+  }
+  if (subModObj.word) prefixTokens.push(subModObj.word);
+
+  const suffixWord = SUFFIX_MATRIX[el.group][config.effect][config.target];
+
+  const usedGroups = new Set();
+  const activeModifiers = [];
+  for (const w of (config.modifiers || [])) {
+    const m = MODIFIERS.find((item) => item.word === w);
+    if (!m || m.effect !== config.effect) continue;
+    if (m.requiresFroistia && config.target !== 'field_all') continue;
+    if (m.exclusiveGroup) {
+      if (usedGroups.has(m.exclusiveGroup)) continue;
+      usedGroups.add(m.exclusiveGroup);
+    }
+    activeModifiers.push(m);
+  }
+
+  const allTokens = [...prefixTokens, suffixWord, ...activeModifiers.map((m) => m.word)];
+  const incantation = allTokens.join(' ');
+  const isRare = isRareSuffix(config.effect, config.target);
+
+  let builderHint = '';
+  if (multObj.factor === 1 && baseDegObj.key === 0.5 && (subModObj.key === 'miles' || subModObj.key === 'istia')) {
+    const stdDeg = el.prefixes[1];
+    builderHint = subModObj.key === 'miles'
+      ? `※標準構文では 0度3分 (1.5 S) は「${stdDeg} ozete」と記述します。`
+      : `※標準構文では 1度0分 (2.0 S) は「${stdDeg}」と記述します。`;
+  }
+
+  return {
+    element: el,
+    multiplier: multObj,
+    baseDegree: baseDegObj,
+    subModifier: subModObj,
+    effect: config.effect,
+    target: config.target,
+    suffixWord,
+    activeModifiers,
+    aIn,
+    degLabel: formatDegreeMinute(aIn),
+    incantation,
+    isRare,
+    builderHint
+  };
+}
+
+function parseIncantation(rawInput) {
+  const tokens = rawInput.trim().split(/[\s\u3000]+/).filter(Boolean);
+  if (tokens.length === 0) {
+    return { ok: false, errors: ['詠唱文を入力してください。'], warnings: [], infos: [] };
+  }
+
+  const lower = tokens.map((t) => t.toLowerCase());
+  const errors = [];
+  const warnings = [];
+  const infos = [];
+
+  let idx = 0;
+  let multiplier = 1;
+  let elementKey = null;
+  let baseDegKey = null;
+  let subModKey = 'none';
+  let effect = null;
+  let target = null;
+  const modifiers = [];
+  const usedGroups = new Map();
+
+  if (LOOKUP.multByLower[lower[idx]]) {
+    multiplier = LOOKUP.multByLower[lower[idx]].factor;
+    idx++;
+  }
+
+  if (idx >= tokens.length) {
+    errors.push('倍数詞の後に前句がありません。');
+    return { ok: false, errors, warnings, infos };
+  }
+
+  const tok = lower[idx];
+  if (LOOKUP.singlePrefixByLower[tok]) {
+    const match = LOOKUP.singlePrefixByLower[tok];
+    elementKey = match.elementKey;
+    baseDegKey = match.baseDegKey;
+    if (match.isAlias) {
+      infos.push(`「${tokens[idx]}」は「${match.canonical}」として解釈しました。`);
+    }
+    idx++;
+  } else if (LOOKUP.rawByLower[tok]) {
+    const rawMatch = LOOKUP.rawByLower[tok];
+    elementKey = rawMatch.elementKey;
+    if (rawMatch.isAlias) {
+      infos.push(`短縮形「${tokens[idx]}」は原格「${rawMatch.canonical}」として解釈しました。`);
+    }
+    idx++;
+    if (idx < tokens.length && LOOKUP.highDegByLower[lower[idx]]) {
+      baseDegKey = LOOKUP.highDegByLower[lower[idx]].key;
+      idx++;
+    } else {
+      errors.push(`原格「${tokens[idx - 1]}」のみでは後句を接続できません（高次強度詞 Selodis〜rizetoforze 等が必要です）。`);
+      baseDegKey = 4;
+    }
+  } else if (LOOKUP.highDegByLower[tok]) {
+    errors.push(`高次強度詞「${tokens[idx]}」の前には属性原格が必要です。`);
+    baseDegKey = LOOKUP.highDegByLower[tok].key;
+    idx++;
+  } else if (LOOKUP.generalSelectorByLower[tok]) {
+    errors.push(`度数一般セレクタ「${tokens[idx]}」は対抗魔術用であり、基底法詠唱には使用できません。`);
+    idx++;
+  } else if (tok === 'lomta') {
+    errors.push('「lomta」は廃止されました。0度1分は「[半度前句] ozete」を使用してください。');
+    idx++;
+  } else {
+    errors.push(`前句として認識できない語です：「${tokens[idx]}」`);
+    idx++;
+  }
+
+  if (idx < tokens.length && LOOKUP.subModByLower[lower[idx]]) {
+    subModKey = LOOKUP.subModByLower[lower[idx]].key;
+    idx++;
+  }
+
+  if (idx < tokens.length && LOOKUP.suffixByLower[lower[idx]]) {
+    const suf = LOOKUP.suffixByLower[lower[idx]];
+    effect = suf.effect;
+    target = suf.target;
+    if (elementKey) {
+      const elGroup = ELEMENTS[elementKey].group;
+      if (!suf.groups.includes(elGroup)) {
+        errors.push(`系統不一致：属性「${ELEMENTS[elementKey].name}」（第${elGroup}後句系統）に、第${suf.groups[0]}後句の「${suf.word}」は接続できません。`);
+      }
+    } else {
+      const fallbackEl = ELEMENT_ORDER.find((ek) => ELEMENTS[ek].group === suf.groups[0]);
+      if (fallbackEl) elementKey = fallbackEl;
+    }
+    idx++;
+  } else {
+    errors.push('後句（rito / salis / Elulis 等）が見つかりません。');
+  }
+
+  for (; idx < tokens.length; idx++) {
+    const remTok = lower[idx];
+    if (LOOKUP.modByLower[remTok]) {
+      const mod = LOOKUP.modByLower[remTok];
+      if (effect && mod.effect !== effect) {
+        warnings.push(`修飾詞不整合：「${mod.word}」は${EFFECT_LABELS[mod.effect]}系であり、${EFFECT_LABELS[effect]}には付与不可です（除外）。`);
+      } else if (mod.requiresFroistia && target !== 'field_all') {
+        errors.push(`構文エラー：「${mod.word}」は場全体結界「froistia」専用です（除外）。`);
+      } else if (modifiers.includes(mod.word)) {
+        warnings.push(`重複修飾詞：「${mod.word}」が重複しています（1つ分のみ反映）。`);
+      } else if (mod.exclusiveGroup && usedGroups.has(mod.exclusiveGroup)) {
+        const existing = usedGroups.get(mod.exclusiveGroup);
+        warnings.push(`相反する修飾詞：「${existing}」と「${mod.word}」は併用不可です（「${existing}」優先）。`);
+      } else {
+        if (mod.exclusiveGroup) usedGroups.set(mod.exclusiveGroup, mod.word);
+        modifiers.push(mod.word);
+      }
+    } else if (LOOKUP.subModByLower[remTok]) {
+      errors.push(`語順エラー：細度詞「${LOOKUP.subModByLower[remTok].word}」は後句の前に配置してください。`);
+    } else if (LOOKUP.multByLower[remTok]) {
+      errors.push(`語順エラー：倍数詞「${LOOKUP.multByLower[remTok].word}」は先頭に配置してください。`);
+    } else {
+      errors.push(`未知の語彙（または不正な位置）：「${tokens[idx]}」`);
+    }
+  }
+
+  const canApply = Boolean(elementKey && baseDegKey !== null);
+  return {
+    ok: errors.length === 0 && canApply,
+    canApply,
+    errors,
+    warnings,
+    infos,
+    parsed: {
+      multiplier,
+      elementKey: elementKey || 'fire',
+      baseDegKey: baseDegKey !== null ? baseDegKey : 1,
+      subModKey,
+      effect: effect || 'attack',
+      target: target || 'enemy_one',
+      modifiers
+    }
+  };
+}
+
+function computeSingleSpellModel(spell, sideEnv, n, modelId) {
+  const { TAU, D0, F0, L_R } = IPHCEDICA_CONSTANTS;
+  const aIn = spell.aIn;
+  const H = sideEnv.H;
+  const Fs = sideEnv.Fs;
+  const gDeg = Math.min(90, Math.max(0, sideEnv.gDeg));
+  const gRad = (gDeg * Math.PI) / 180;
+  const sinG = Math.sin(gRad);
+
+  const ignoreK = modelId === 2 || modelId === 4;
+  const ignoreQuartic = modelId === 3 || modelId === 4;
+
+  const overload = ignoreQuartic ? 1.0 : 1 + Math.pow(aIn / TAU, 4);
+  const aOut = ignoreQuartic ? aIn : aIn / Math.pow(overload, 0.25);
+  const K = ignoreK ? 1.0 : 1 - Math.exp(-TAU * Math.pow(aOut, n + 1));
+
+  const F1 = spell.element.F1;
+  const F2 = TARGET_META[spell.target].isMulti ? sideEnv.targetCount : 1.0;
+  const F3 = spell.effect === 'barrier' ? sideEnv.barrierDuration : 1.0;
+  const Fe = 1.0 + spell.activeModifiers.reduce((acc, m) => acc + m.fe, 0);
+  const F = F1 * F2 * F3 * Fe * Fs * F0;
+
+  const C = aIn * F * overload;
+  const D = D0 * K * Math.exp(aOut - 1) * sinG;
+  const E = (H / (n + 1)) * Math.pow(aOut, n + 1);
+  const J = H * Math.pow(aOut, n);
+  const Wphys = L_R * J;
+
+  return {
+    model: modelId,
+    aIn,
+    aOut,
+    overload,
+    K,
+    F1,
+    F2,
+    F3,
+    Fe,
+    Fs,
+    F0,
+    F,
+    C,
+    D,
+    E,
+    J,
+    Wphys,
+    gDeg,
+    gRad,
+    sinG,
+    H,
+    n
+  };
+}
+
+function calculateBadges(spell) {
+  const badges = [];
+  const aIn = spell.aIn;
+  const isMulti = TARGET_META[spell.target].isMulti;
+  const isFroistia = spell.effect === 'barrier' && spell.target === 'field_all';
+
+  const hasSevereMod = spell.activeModifiers.some((m) => m.forbidLevel === 'severe');
+  const forbiddenMods = spell.activeModifiers.filter((m) => m.forbidLevel === 'forbidden').map((m) => m.word);
+
+  if (hasSevereMod) {
+    badges.push({ type: 'severe', label: '重度禁術 (Gramostico)' });
+  } else if (forbiddenMods.length > 0) {
+    badges.push({ type: 'forbidden', label: `法典禁術 (${forbiddenMods.join('/')})` });
+  }
+
+  if (aIn >= 14.0 - 1e-9) {
+    badges.push({ type: 'forbidden', label: '全面禁術 (7度以上)' });
+  } else if (aIn >= 12.0 - 1e-9 && isMulti) {
+    badges.push({ type: 'forbidden', label: '禁術 (6度以上×複数)' });
+  } else if (aIn >= 10.0 - 1e-9 && isFroistia) {
+    badges.push({ type: 'forbidden', label: '禁術 (5度以上×froistia)' });
+  } else if (aIn >= 8.0 - 1e-9) {
+    badges.push({ type: 'warn', label: '過負荷注意 (4度以上)' });
+  }
+
+  if (spell.isRare) {
+    badges.push({ type: 'rare', label: '非推奨 / まれ' });
+  }
+
+  if (badges.length === 0) {
+    badges.push({ type: 'normal', label: '通常術式' });
+  }
+
+  return badges;
+}
+
+function calculateSelectorsForValue(element, suffixWord, activeModifiers, aVal) {
+  const safeVal = Math.max(0.5, aVal);
+  const q = Math.round(safeVal * 2);
+  let effDeg = 0.5;
+  if (q > 2) effDeg = Math.floor((q + 1) / 4);
+
+  let lv2 = '';
+  let gen = '';
+  if (effDeg <= 10) {
+    const bd = getBaseDegreeObj(effDeg);
+    if (effDeg <= 3) {
+      const pKey = effDeg === 0.5 ? 'half' : effDeg;
+      lv2 = element.prefixes[pKey];
+    } else {
+      lv2 = `${element.prefixes.raw} ${bd.highWord}`;
+    }
+    gen = bd.generalSelector;
+  } else {
+    let matched = null;
+    for (let m = 2; m <= 5; m++) {
+      if (effDeg % m === 0) {
+        const d = effDeg / m;
+        if (d >= 1 && d <= 10) {
+          matched = { mult: MULTIPLIERS.find((x) => x.factor === m), base: getBaseDegreeObj(d) };
+          break;
+        }
+      }
+    }
+    if (matched) {
+      const basePrefix = matched.base.key <= 3
+        ? element.prefixes[matched.base.key]
+        : `${element.prefixes.raw} ${matched.base.highWord}`;
+      lv2 = `${matched.mult.word} ${basePrefix}`;
+      gen = `${matched.mult.word} ${matched.base.generalSelector}`;
+    } else {
+      lv2 = `実効 ${effDeg}度帯`;
+      gen = `実効 ${effDeg}度帯`;
+    }
+  }
+
+  const modTail = activeModifiers && activeModifiers.length > 0
+    ? ` ${activeModifiers.map((m) => m.word).join(' ')}`
+    : '';
+  return {
+    effDeg,
+    lv2,
+    lv4: `${lv2} ${suffixWord}${modTail}`,
+    gen
+  };
+}
+
+function calculateCounterSpellsForA(spellA, physA) {
+  const sel = calculateSelectorsForValue(spellA.element, spellA.suffixWord, spellA.activeModifiers, physA.aIn);
+  const T = physA.C;
+  const aIn = physA.aIn;
+  const canRutesia = spellA.element.hasWeaknessCycle;
+  const cRutesia = (41 / 36) * T;
+  const cMittis = 1.5 * T;
+  const noiMult = 1 + aIn / 6;
+  const cNoi = noiMult * T;
+  const cZelis = 3.0 * T;
+  const cSezelie = 4.5 * T;
+
+  let bestKey = 'mittis';
+  if (aIn < 5 / 6 - 1e-9) bestKey = 'noi';
+  else if (canRutesia) bestKey = 'rutesia';
+  else if (aIn < 3.0 - 1e-9) bestKey = 'noi';
+  else if (Math.abs(aIn - 3.0) < 1e-9) bestKey = 'noi_mittis_tie';
+  else bestKey = 'mittis';
+
+  let noiMain = `Noi ${sel.lv2}`;
+  let noiSub = `完全: Noi ${sel.lv4} / 代名詞: Noi iste`;
+  if (aIn < 1.0 - 1e-9) {
+    noiMain = "Noi Reth'ent";
+    noiSub = `属性指定: Noi ${sel.lv2} / 代名詞: Noi iste`;
+  } else if (aIn < 2.5 - 1e-9) {
+    noiMain = "Noi Reth'tel";
+    noiSub = `属性指定: Noi ${sel.lv2} / 代名詞: Noi iste`;
+  }
+
+  return {
+    T,
+    canRutesia,
+    bestKey,
+    rutesia: {
+      available: canRutesia,
+      cost: cRutesia,
+      mult: 41 / 36,
+      main: canRutesia ? `Rutesia ${sel.lv2}` : '適用不可（強位属性なし）',
+      sub: canRutesia
+        ? `完全: Rutesia ${sel.lv4} / 代名詞: Rutesia iste（転置: ${spellA.element.rutesiaRoute}）`
+        : '雷・光・闇・原力は1対2強位が存在しないため不成立'
+    },
+    mittis: {
+      available: true,
+      cost: cMittis,
+      mult: 1.5,
+      main: `Mittis ${sel.lv2}`,
+      sub: `一般: Mittis ${sel.gen} / 代名詞: Mittis iste`
+    },
+    noi: {
+      available: true,
+      cost: cNoi,
+      mult: noiMult,
+      main: noiMain,
+      sub: noiSub
+    },
+    zelis: {
+      available: true,
+      cost: cZelis,
+      sezelieCost: cSezelie,
+      mult: 3.0,
+      main: `Zelis ${sel.lv2}`,
+      sub: `完全: Zelis ${sel.lv4} / 代名詞: Zelis iste（二重反転 Sezelie: ${cSezelie.toFixed(2)} Ar）`
+    }
+  };
+}
+
+// ============================================================================
+// 4. 2術衝突コアエンジン（IphcedicaCollision）
+// ============================================================================
+
+function classifyElementPair(elKeyA, elKeyB) {
+  if (elKeyA === elKeyB) {
+    return { ruleId: 2, code: 'same', ruleName: '規則(2) 同属性接触', strongSide: null, forceSide: null };
+  }
+  if ((STRONG_PAIRS[elKeyA] || []).includes(elKeyB)) {
+    return { ruleId: 3, code: 'strong_weak', ruleName: '規則(3) 強弱相性', strongSide: 'A', forceSide: null };
+  }
+  if ((STRONG_PAIRS[elKeyB] || []).includes(elKeyA)) {
+    return { ruleId: 3, code: 'strong_weak', ruleName: '規則(3) 強弱相性', strongSide: 'B', forceSide: null };
+  }
+  if ((elKeyA === 'light' && elKeyB === 'dark') || (elKeyA === 'dark' && elKeyB === 'light')) {
+    return { ruleId: 4, code: 'clash', ruleName: '規則(4) 相克関係 (光↔闇)', strongSide: null, forceSide: null };
+  }
+  if (elKeyA === 'force' || elKeyB === 'force') {
+    return { ruleId: 5, code: 'force', ruleName: '規則(5) 原力接触', strongSide: null, forceSide: elKeyA === 'force' ? 'A' : 'B' };
+  }
+  return { ruleId: 1, code: 'normal', ruleName: '規則(1) 通常接触', strongSide: null, forceSide: null };
+}
+
+function computeCollisionEnergy(elKeyA, eA, elKeyB, eB) {
+  const { TAU } = IPHCEDICA_CONSTANTS;
+  const EPS = 1e-12;
+  const rel = classifyElementPair(elKeyA, elKeyB);
+  const elAName = ELEMENTS[elKeyA].name;
+  const elBName = ELEMENTS[elKeyB].name;
+
+  let winner = 'draw';
+  let eRem = 0;
+  let ratioR = 1;
+  let modFactor = 1;
+  let ruleLabel = rel.ruleName;
+  let formulaLine = '';
+  let detailNote = '';
+
+  if (rel.ruleId === 1) {
+    const diff = eA - eB;
+    const eMax = Math.max(eA, eB);
+    const eMin = Math.min(eA, eB);
+    ratioR = eMax > EPS ? eMin / eMax : 1;
+    if (Math.abs(diff) <= EPS) {
+      winner = 'draw';
+      eRem = 0;
+      ruleLabel = '規則(1) 通常接触（完全相殺）';
+      formulaLine = `E_rem = E_A - E_B = ${eA.toFixed(4)} - ${eB.toFixed(4)} = 0.0000 [R]`;
+      detailNote = '相性・相克のない異属性間での等価相殺';
+    } else {
+      winner = diff > 0 ? 'A' : 'B';
+      eRem = Math.abs(diff);
+      const winStr = winner === 'A' ? 'A' : 'B';
+      const loseStr = winner === 'A' ? 'B' : 'A';
+      ruleLabel = '規則(1) 通常接触（等倍減算）';
+      formulaLine = `E_rem = E_${winStr} - E_${loseStr} = ${eMax.toFixed(4)} - ${eMin.toFixed(4)} = ${eRem.toFixed(4)} [R]`;
+      detailNote = `拮抗率 r = ${ratioR.toFixed(3)}（単純差分を保持して貫通）`;
+    }
+  } else if (rel.ruleId === 2) {
+    const eMax = Math.max(eA, eB);
+    const eMin = Math.min(eA, eB);
+    if (eMax <= EPS || Math.abs(eA - eB) <= EPS) {
+      winner = 'draw';
+      eRem = 0;
+      ratioR = 1;
+      modFactor = 0.5;
+      ruleLabel = '規則(2) 同属性接触（完全相殺）';
+      formulaLine = `E_rem = (E_A - E_B)(1 - E_B / 2E_A) = 0.0000 [R]`;
+      detailNote = `${elAName} vs ${elAName} の同値接触により完全対消滅`;
+    } else {
+      winner = eA > eB ? 'A' : 'B';
+      ratioR = eMin / eMax;
+      modFactor = 1 - ratioR / 2;
+      eRem = (eMax - eMin) * modFactor;
+      const wLabel = winner === 'A' ? 'A' : 'B';
+      const lLabel = winner === 'A' ? 'B' : 'A';
+      ruleLabel = '規則(2) 同属性接触（線形干渉減衰）';
+      formulaLine = `E_rem = (E_${wLabel} - E_${lLabel})(1 - r/2) = (${eMax.toFixed(4)} - ${eMin.toFixed(4)}) × ${modFactor.toFixed(4)} = ${eRem.toFixed(4)} [R]`;
+      detailNote = `拮抗率 r = ${ratioR.toFixed(3)} → 減衰係数 ${modFactor.toFixed(4)}（拮抗で最大1/2減衰・大差時は半減回避）`;
+    }
+  } else if (rel.ruleId === 3) {
+    const strongSide = rel.strongSide;
+    const eStrong = strongSide === 'A' ? eA : eB;
+    const eWeak = strongSide === 'A' ? eB : eA;
+    const sName = strongSide === 'A' ? elAName : elBName;
+    const wName = strongSide === 'A' ? elBName : elAName;
+    const delta = eStrong - 0.5 * eWeak;
+    ratioR = eWeak > EPS ? Math.min(1, (2 * eStrong) / eWeak) : 1;
+
+    if (Math.abs(delta) <= EPS) {
+      winner = 'draw';
+      eRem = 0;
+      ruleLabel = '規則(3) 強弱相性（1対2完全相殺境界）';
+      formulaLine = `E_強 - 0.5 × E_弱 = ${eStrong.toFixed(4)} - 0.5 × ${eWeak.toFixed(4)} = 0.0000 [R]`;
+      detailNote = `${sName}＞${wName} の1対2境界で過不足なく対消滅`;
+    } else if (delta > 0) {
+      winner = strongSide;
+      eRem = delta;
+      modFactor = 0.5;
+      ruleLabel = '規則(3) 強弱相性（強勝: 1対2相殺）';
+      formulaLine = `E_rem = E_強(${strongSide}) - 0.5 × E_弱 = ${eStrong.toFixed(4)} - ${(0.5 * eWeak).toFixed(4)} = ${eRem.toFixed(4)} [R]`;
+      detailNote = `強位「${sName}」が「${wName}」を1:2相殺で消去（必要エネルギーの ${(eStrong / Math.max(0.5 * eWeak, EPS)).toFixed(2)}倍 を展開）`;
+    } else {
+      winner = strongSide === 'A' ? 'B' : 'A';
+      eRem = eWeak - 2 * eStrong;
+      modFactor = 2.0;
+      ruleLabel = '規則(3) 強弱相性（弱勝: 2倍消費突破）';
+      formulaLine = `E_rem = E_弱(${winner}) - 2 × E_強 = ${eWeak.toFixed(4)} - ${(2 * eStrong).toFixed(4)} = ${eRem.toFixed(4)} [R]`;
+      detailNote = `弱位「${wName}」が強位「${sName}」の2倍分 (${(2 * eStrong).toFixed(2)} R) を消費して突破`;
+    }
+  } else if (rel.ruleId === 4) {
+    const eMax = Math.max(eA, eB);
+    const eMin = Math.min(eA, eB);
+    if (eMax <= EPS || Math.abs(eA - eB) <= EPS) {
+      winner = 'draw';
+      eRem = 0;
+      ratioR = 1;
+      modFactor = 2.0;
+      ruleLabel = '規則(4) 相克関係（完全相殺）';
+      formulaLine = `E_rem = (E_A - E_B)(1 + E_B / E_A) = 0.0000 [R]`;
+      detailNote = '光と闇のエネルギーが厳密に一致し相殺';
+    } else {
+      winner = eA > eB ? 'A' : 'B';
+      ratioR = eMin / eMax;
+      modFactor = 1 + ratioR;
+      eRem = (eMax - eMin) * modFactor;
+      const wLabel = winner === 'A' ? 'A' : 'B';
+      const lLabel = winner === 'A' ? 'B' : 'A';
+      ruleLabel = '規則(4) 相克関係（拮抗共鳴増幅）';
+      formulaLine = `E_rem = (E_${wLabel} - E_${lLabel})(1 + r) = (${eMax.toFixed(4)} - ${eMin.toFixed(4)}) × ${modFactor.toFixed(4)} = ${eRem.toFixed(4)} [R]`;
+      detailNote = `光↔闇の拮抗率 r = ${ratioR.toFixed(3)} → 差分が ${modFactor.toFixed(3)}倍 に共鳴増幅`;
+    }
+  } else {
+    // Rule 5: 原力接触
+    const forceSide = rel.forceSide;
+    const otherSide = forceSide === 'A' ? 'B' : 'A';
+    const eForce = forceSide === 'A' ? eA : eB;
+    const eOther = forceSide === 'A' ? eB : eA;
+    const oName = forceSide === 'A' ? elBName : elAName;
+    const eMax = Math.max(eA, eB);
+    ratioR = eMax > EPS ? Math.min(eA, eB) / eMax : 1;
+
+    if (Math.abs(eForce - eOther) <= EPS) {
+      winner = 'draw';
+      eRem = 0;
+      ruleLabel = '規則(5) 原力接触（完全相殺）';
+      formulaLine = `E_rem = E_原力 - E_他 = ${eForce.toFixed(4)} - ${eOther.toFixed(4)} = 0.0000 [R]`;
+      detailNote = '原力と同エネルギーで完全相殺（無防備・同値相殺）';
+    } else if (eForce > eOther) {
+      winner = forceSide;
+      modFactor = 1 - (2 / 3) * (1 - Math.exp(-(TAU / 2) * eOther));
+      eRem = (eForce - eOther) * modFactor;
+      ruleLabel = '規則(5) 原力接触（原力勝: τ連動構造崩壊減衰）';
+      formulaLine = `E_rem = (E_原力 - E_他)[1 - 2/3(1 - e^(-π E_他))] = (${eForce.toFixed(4)} - ${eOther.toFixed(4)}) × ${modFactor.toFixed(4)} = ${eRem.toFixed(4)} [R]`;
+      detailNote = `${oName} (${eOther.toFixed(2)} R) との接触で余剰エネルギーが ${(modFactor * 100).toFixed(1)}% へ構造崩壊（1度以上で 1/3 収束）`;
+    } else {
+      winner = otherSide;
+      eRem = eOther - eForce;
+      modFactor = 1.0;
+      ruleLabel = '規則(5) 原力接触（他属性勝: 等倍減算）';
+      formulaLine = `E_rem = E_${otherSide}(${oName}) - E_原力 = ${eOther.toFixed(4)} - ${eForce.toFixed(4)} = ${eRem.toFixed(4)} [R]`;
+      detailNote = `他属性「${oName}」側が優勢のため通常接触と同じ単純減算で貫通`;
+    }
+  }
+
+  const signedErem = winner === 'A' ? eRem : winner === 'B' ? -eRem : 0;
+
+  return {
+    ...rel,
+    ruleLabel,
+    winner,
+    eRem,
+    signedErem,
+    ratioR,
+    modFactor,
+    formulaLine,
+    detailNote
+  };
+}
+
+function evaluateResidual(eRem, winnerSpell, winnerPhys, n, modelId) {
+  const { TAU, D0, L_R } = IPHCEDICA_CONSTANTS;
+  if (eRem <= 1e-12 || !winnerSpell || !winnerPhys) {
+    return {
+      eRem: 0,
+      remainRate: 0,
+      aOutRem: 0,
+      KRem: 0,
+      dRem: 0,
+      jRem: 0,
+      wPhysRem: 0,
+      aRem: 0,
+      tRem: 0,
+      noiMult: 1,
+      cNeg: 0,
+      fWin: winnerPhys ? winnerPhys.F : 1,
+      noiSpell: '不要（完全相殺）',
+      noiSub: '残存エネルギー 0.00 R のため否定法は不要'
+    };
+  }
+
+  const H = winnerPhys.H;
+  const F = winnerPhys.F;
+  const sinG = winnerPhys.sinG;
+  const ignoreK = modelId === 2 || modelId === 4;
+  const ignoreQuartic = modelId === 3 || modelId === 4;
+
+  const aOutRem = Math.pow(((n + 1) * eRem) / H, 1 / (n + 1));
+  const KRem = ignoreK ? 1.0 : 1 - Math.exp(-TAU * Math.pow(aOutRem, n + 1));
+  const dRem = D0 * KRem * Math.exp(aOutRem - 1) * sinG;
+  const jRem = H * Math.pow(aOutRem, n);
+  const wPhysRem = L_R * jRem;
+
+  let aRem = aOutRem;
+  let tRem = 0;
+  let saturated = false;
+  if (!ignoreQuartic) {
+    const ratio = aOutRem / TAU;
+    if (ratio >= 1 - 1e-12) {
+      saturated = true;
+      aRem = Infinity;
+      tRem = Infinity;
+    } else {
+      const denom = Math.pow(1 - Math.pow(ratio, 4), 0.25);
+      aRem = aOutRem / denom;
+      tRem = aRem * F * (1 + Math.pow(aRem / TAU, 4));
+    }
+  } else {
+    aRem = aOutRem;
+    tRem = aRem * F;
+  }
+
+  const noiMult = Number.isFinite(aRem) ? 1 + aRem / 6 : Infinity;
+  const cNeg = Number.isFinite(tRem) ? noiMult * tRem : Infinity;
+
+  let noiSpell = '対象過大 (τ飽和超過)';
+  let noiSub = '';
+  if (Number.isFinite(aRem)) {
+    const sel = calculateSelectorsForValue(winnerSpell.element, winnerSpell.suffixWord, winnerSpell.activeModifiers, aRem);
+    if (aRem < 1.0 - 1e-9) {
+      noiSpell = "Noi Reth'ent";
+      noiSub = `代名詞: Noi iste / 属性指定: Noi ${sel.lv2}（1.0 S未満）`;
+    } else if (aRem < 2.5 - 1e-9) {
+      noiSpell = "Noi Reth'tel";
+      noiSub = `代名詞: Noi iste / 属性指定: Noi ${sel.lv2}（2.5 S未満）`;
+    } else {
+      noiSpell = `Noi ${sel.lv2}`;
+      noiSub = `代名詞: Noi iste / 完全: Noi ${sel.lv4}`;
+    }
+  }
+
+  return {
+    eRem,
+    remainRate: winnerPhys.E > 1e-12 ? (eRem / winnerPhys.E) * 100 : 0,
+    aOutRem,
+    KRem,
+    dRem,
+    jRem,
+    wPhysRem,
+    aRem,
+    tRem,
+    noiMult,
+    cNeg,
+    saturated,
+    fWin: F,
+    noiSpell,
+    noiSub
+  };
+}
+
+function computeBoundaryForElement(elKeyA, eA, elKeyB, envB, n, modelId, spellConfigTemplateB) {
+  const { TAU } = IPHCEDICA_CONSTANTS;
+  const rel = classifyElementPair(elKeyA, elKeyB);
+  let eBTie = eA;
+  let relationHint = '等価相殺境界 (E_B* = E_A)';
+  if (rel.ruleId === 3 && rel.strongSide === 'B') {
+    eBTie = 0.5 * eA;
+    relationHint = '強位1対2相殺境界 (E_B* = 0.5 × E_A)';
+  } else if (rel.ruleId === 3 && rel.strongSide === 'A') {
+    eBTie = 2.0 * eA;
+    relationHint = '弱位突破境界 (E_B* = 2 × E_A)';
+  }
+
+  const ignoreQuartic = modelId === 3 || modelId === 4;
+  const eMaxB = (envB.H / (n + 1)) * Math.pow(TAU, n + 1);
+  if (!ignoreQuartic && eBTie >= eMaxB - 1e-12) {
+    return {
+      achievable: false,
+      eBTie,
+      relationHint,
+      reason: `空間飽和限界 E_max = ${eMaxB.toFixed(2)} R（H_B=${envB.H.toFixed(2)}）を超えるため単一術式での完全相殺不可`
+    };
+  }
+
+  const aOutTie = Math.pow(((n + 1) * eBTie) / envB.H, 1 / (n + 1));
+  const aInTie = ignoreQuartic
+    ? aOutTie
+    : aOutTie / Math.pow(1 - Math.pow(aOutTie / TAU, 4), 0.25);
+
+  // 1分 (0.5 S) 刻みで完全相殺できる最小構成を探索
+  let bestDiscrete = null;
+  for (let q = 1; q <= 42; q++) {
+    const aInTry = q * 0.5;
+    const resolved = resolveIntuitiveIntensity(aInTry);
+    const sp = buildSpell({ ...spellConfigTemplateB, ...resolved, elementKey: elKeyB });
+    const ph = computeSingleSpellModel(sp, envB, n, modelId);
+    const col = computeCollisionEnergy(elKeyA, eA, elKeyB, ph.E);
+    if (col.winner !== 'A') {
+      bestDiscrete = { spell: sp, phys: ph, col };
+      break;
+    }
+  }
+
+  return {
+    achievable: true,
+    withinSlider: aInTie <= 21.0 + 1e-9 && Boolean(bestDiscrete),
+    eBTie,
+    aOutTie,
+    aInTie,
+    relationHint,
+    bestDiscrete
+  };
+}
+
+function findCheapestInterceptions(spellA, physA, stateB, envB, n, modelId, scope) {
+  const candidates = [];
+  const baseTemplate = scope === 'keepB'
+    ? {
+        effect: stateB.effect,
+        target: stateB.target,
+        modifiers: stateB.modifiers
+      }
+    : {
+        effect: 'defense',
+        target: 'self',
+        modifiers: []
+      };
+
+  const tryEnv = scope === 'keepB'
+    ? envB
+    : { ...envB, targetCount: 1, barrierDuration: 1.0 };
+
+  for (const elKey of ELEMENT_ORDER) {
+    for (let q = 1; q <= 42; q++) {
+      const aInTry = q * 0.5;
+      const resolved = resolveIntuitiveIntensity(aInTry);
+      const sp = buildSpell({ ...baseTemplate, ...resolved, elementKey: elKey });
+      const ph = computeSingleSpellModel(sp, tryEnv, n, modelId);
+      const col = computeCollisionEnergy(spellA.element.key, physA.E, elKey, ph.E);
+      if (col.winner !== 'A') {
+        candidates.push({
+          element: ELEMENTS[elKey],
+          spell: sp,
+          phys: ph,
+          col,
+          ruleShort: col.ruleId === 3 && col.strongSide === 'B'
+            ? '強位1対2'
+            : col.ruleId === 2
+              ? '同属性'
+              : col.ruleId === 4
+                ? '相克'
+                : col.ruleId === 5
+                  ? '原力接触'
+                  : '通常'
+        });
+        break;
+      }
+    }
+  }
+
+  candidates.sort((x, y) => x.phys.C - y.phys.C || x.spell.aIn - y.spell.aIn);
+  return candidates.slice(0, 5);
+}
+
+function buildDiffStat(val, exactVal) {
+  const diff = val - exactVal;
+  const isMatched = Math.abs(diff) < 1e-6;
+  let pctErr = 0;
+  let ratio = 1;
+  if (Math.abs(exactVal) >= 1e-12) {
+    pctErr = (diff / exactVal) * 100;
+    ratio = val / exactVal;
+  } else if (!isMatched) {
+    pctErr = Infinity;
+    ratio = Infinity;
+  }
+  return { val, exactVal, diff, pctErr, ratio, isMatched };
+}
+
+function runCollisionScenario(stateA, stateB, shared) {
+  const cfgA = getEffectiveSpellConfig(stateA);
+  const spellA = buildSpell(cfgA);
+  const envA = { H: stateA.H, gDeg: stateA.gDeg, Fs: stateA.Fs, targetCount: stateA.targetCount, barrierDuration: stateA.barrierDuration };
+
+  const cfgB = getEffectiveSpellConfig(stateB);
+  const spellB = buildSpell(cfgB);
+  const envB = { H: stateB.H, gDeg: stateB.gDeg, Fs: stateB.Fs, targetCount: stateB.targetCount, barrierDuration: stateB.barrierDuration };
+
+  function runSingleModelPass(modelId) {
+    const physA = computeSingleSpellModel(spellA, envA, shared.n, modelId);
+    const countersA = calculateCounterSpellsForA(spellA, physA);
+
+    if (shared.bMode === 'counter') {
+      const cType = shared.counterType;
+      const cInfo = countersA[cType];
+      const available = cInfo.available;
+      let winner = 'draw';
+      let headline = '';
+      let sub = '';
+      let rulePill = '';
+      let formulaMain = '';
+      let formulaNote = '';
+      let eRem = 0;
+
+      if (cType === 'rutesia') {
+        if (!available) {
+          winner = 'A';
+          eRem = physA.E;
+          headline = `ルテシア法 不成立（術A「${spellA.element.name}」貫通）`;
+          sub = '強位属性が存在しない属性（雷・光・闇・原力）には Rutesia を適用できません';
+          rulePill = '対抗術式: Rutesia（適用不可）';
+          formulaMain = `強位転置ルートなし → 術Aがそのまま素通し (E_rem = ${physA.E.toFixed(4)} R)`;
+          formulaNote = '代替として半反転法 (Mittis) または否定法 (Noi) を選択してください';
+        } else {
+          winner = 'draw';
+          headline = 'ルテシア法 (Rutesia) 完全相殺成立';
+          sub = `敵術の1/3 (${(physA.E / 3).toFixed(2)} R) を原力経由で強位へ転置し、1対2相殺で完封`;
+          rulePill = '対抗術式: Rutesia (41/36 T)';
+          formulaMain = `E_rem = E_強(1/3 E_A) - 0.5 × E_弱(2/3 E_A) = ${(physA.E / 3).toFixed(4)} - 0.5 × ${((2 * physA.E) / 3).toFixed(4)} = 0.0000 [R]`;
+          formulaNote = `転置ルート: ${spellA.element.rutesiaRoute} ／ 消費コスト: ${cInfo.cost.toFixed(2)} Ar`;
+        }
+      } else if (cType === 'mittis') {
+        winner = 'draw';
+        headline = '半反転法 (Mittis) 完全対消滅';
+        sub = `敵術エネルギーの50% (${(0.5 * physA.E).toFixed(2)} R) を反転させ同属性衝突により完全相殺`;
+        rulePill = '対抗術式: Mittis (1.500 T)';
+        formulaMain = `E_rem = (0.5 E_A - 0.5 E_A)(1 - 0.5) = 0.0000 [R]`;
+        formulaNote = `全9属性に無条件適用可能 ／ 消費コスト: ${cInfo.cost.toFixed(2)} Ar`;
+      } else if (cType === 'noi') {
+        winner = 'draw';
+        headline = '否定法 (Noi) 強制解体・消滅';
+        sub = `物理衝突を介さず事象実体化閾値以下へ強制解体（消費コスト ${cInfo.cost.toFixed(2)} Ar）`;
+        rulePill = `対抗術式: Noi (×${cInfo.mult.toFixed(3)})`;
+        formulaMain = `C_neg = (1 + A_in,A / 6) × C_A = ${cInfo.mult.toFixed(4)} × ${physA.C.toFixed(4)} = ${cInfo.cost.toFixed(4)} [Ar]`;
+        formulaNote = `推奨詠唱: ${cInfo.main}（E_rem = 0.00 R）`;
+      } else {
+        winner = 'B';
+        eRem = physA.E;
+        headline = '一般反転 (Zelis) 100%奪取・180°反射逆流';
+        sub = `術Aの所有権を奪取し、威力 ${physA.D.toFixed(2)} T (${physA.E.toFixed(2)} R) をそのまま術A発動者へ返還`;
+        rulePill = '対抗術式: Zelis (3.000 T)';
+        formulaMain = `C_inv = 3.000 × C_A = 3.000 × ${physA.C.toFixed(4)} = ${cInfo.cost.toFixed(4)} [Ar]`;
+        formulaNote = `術Aの属性・強度・修飾詞をすべて維持してベクトル逆転（二重反転 Sezelie: ${cInfo.sezelieCost.toFixed(2)} Ar）`;
+      }
+
+      const physB = {
+        ...physA,
+        E: cType === 'rutesia' && available ? physA.E / 3 : cType === 'mittis' ? physA.E / 2 : cType === 'zelis' ? physA.E : 0,
+        C: cInfo.cost,
+        D: cType === 'zelis' ? physA.D : 0,
+        F: physA.F,
+        overload: physA.overload,
+        aOut: physA.aOut,
+        aIn: physA.aIn
+      };
+
+      const res = cType === 'rutesia' && !available
+        ? evaluateResidual(physA.E, spellA, physA, shared.n, modelId)
+        : evaluateResidual(0, spellA, physA, shared.n, modelId);
+
+      const dBefore = physA.D;
+      const dAfter = cType === 'rutesia' && !available ? physA.D : 0;
+      const deltaD = Math.max(0, dBefore - dAfter);
+      const mitigationPct = dBefore > 1e-12 ? (deltaD / dBefore) * 100 : (dAfter === 0 ? 100 : 0);
+      const dmgEff = cInfo.cost > 1e-12 ? deltaD / cInfo.cost : 0;
+
+      return {
+        mode: 'counter',
+        counterType: cType,
+        counterInfo: cInfo,
+        physA,
+        physB,
+        countersA,
+        collision: {
+          ruleId: 0,
+          winner,
+          eRem,
+          signedErem: eRem,
+          ruleLabel: rulePill,
+          formulaLine: formulaMain,
+          detailNote: formulaNote,
+          headline,
+          sub
+        },
+        residual: res,
+        mitigation: {
+          dBefore,
+          dAfter,
+          deltaD,
+          mitigationPct,
+          dmgEff,
+          reverseDmg: cType === 'zelis' ? physA.D : null,
+          reverseLabel: cType === 'zelis' ? 'Zelis 反転反射ダメージ（対 術A発動者）' : '',
+          reverseSub: cType === 'zelis' ? `元の術Aダメージ ${physA.D.toFixed(2)} T が180°逆流` : '',
+          reverseIsRef: spellA.effect !== 'attack'
+        }
+      };
+    }
+
+    // 基底法衝突モード
+    const physB = computeSingleSpellModel(spellB, envB, shared.n, modelId);
+    const col = computeCollisionEnergy(spellA.element.key, physA.E, spellB.element.key, physB.E);
+    const winSpell = col.winner === 'A' ? spellA : col.winner === 'B' ? spellB : null;
+    const winPhys = col.winner === 'A' ? physA : col.winner === 'B' ? physB : null;
+    const res = evaluateResidual(col.eRem, winSpell, winPhys, shared.n, modelId);
+
+    const dBefore = physA.D;
+    const dAfter = col.winner === 'A' ? res.dRem : 0;
+    const deltaD = Math.max(0, dBefore - dAfter);
+    const mitigationPct = dBefore > 1e-12 ? (deltaD / dBefore) * 100 : 100;
+    const dmgEff = physB.C > 1e-12 ? deltaD / physB.C : 0;
+
+    let headline = '';
+    let sub = '';
+    if (col.winner === 'draw') {
+      headline = '完全相殺（E_rem = 0.00 R）';
+      sub = `${spellA.element.name}（${spellA.degLabel}）と ${spellB.element.name}（${spellB.degLabel}）が過不足なく対消滅`;
+    } else if (col.winner === 'B') {
+      headline = `術B（${spellB.element.name}・${spellB.degLabel}）勝利・完全完封`;
+      sub = `術Aの貫通ダメージを 0.00 T へ抑え込み、余剰エネルギー ${col.eRem.toFixed(2)} R を保持`;
+    } else {
+      headline = `術A（${spellA.element.name}・${spellA.degLabel}）貫通勝利`;
+      sub = `術Bを突破し、残存エネルギー ${col.eRem.toFixed(2)} R（貫通威力 ${res.dRem.toFixed(2)} T）で到達`;
+    }
+
+    return {
+      mode: 'base',
+      physA,
+      physB,
+      countersA,
+      collision: { ...col, headline, sub },
+      residual: res,
+      mitigation: {
+        dBefore,
+        dAfter,
+        deltaD,
+        mitigationPct,
+        dmgEff,
+        reverseDmg: col.winner === 'B' ? res.dRem : null,
+        reverseLabel: '術B 余剰反撃ダメージ（貫通分）',
+        reverseSub: col.winner === 'B' ? `完封後の残存 ${col.eRem.toFixed(2)} R による反撃威力` : '',
+        reverseIsRef: spellB.effect !== 'attack'
+      }
+    };
+  }
+
+  const main = runSingleModelPass(shared.calcModel);
+  const exact = shared.calcModel === 1 ? main : runSingleModelPass(1);
+
+  const exactDiff = shared.calcModel === 1
+    ? null
+    : {
+        eA: buildDiffStat(main.physA.E, exact.physA.E),
+        eB: buildDiffStat(main.physB.E, exact.physB.E),
+        eRem: buildDiffStat(main.residual.eRem, exact.residual.eRem),
+        dRemA: buildDiffStat(main.mitigation.dAfter, exact.mitigation.dAfter),
+        cA: buildDiffStat(main.physA.C, exact.physA.C),
+        cB: buildDiffStat(main.physB.C, exact.physB.C),
+        cNeg: buildDiffStat(main.residual.cNeg, exact.residual.cNeg)
+      };
+
+  const boundary = computeBoundaryForElement(spellA.element.key, main.physA.E, spellB.element.key, envB, shared.n, shared.calcModel, cfgB);
+  const cheapestTop5 = findCheapestInterceptions(spellA, main.physA, stateB, envB, shared.n, shared.calcModel, shared.searchScope);
+
+  return {
+    spellA,
+    spellB,
+    envA,
+    envB,
+    ...main,
+    exact,
+    exactDiff,
+    boundary,
+    cheapestTop5
+  };
+}
+
+// ============================================================================
+// 5. UIステート管理・SVGグラフ・レンダリング層
+// ============================================================================
+
+function createDefaultSideState(overrides) {
+  return {
+    elementKey: 'fire',
+    intensityMode: 'intuitive',
+    intuitiveAin: 2.0,
+    multiplier: 1,
+    baseDegKey: 1,
+    subModKey: 'none',
+    effect: 'attack',
+    target: 'enemy_one',
+    targetCount: 3,
+    barrierDuration: 1.0,
+    modifiers: [],
+    H: 1.0,
+    gDeg: 90,
+    Fs: 1.0,
+    ...overrides
+  };
+}
+
+const appState = {
+  shared: {
+    n: 1.0,
+    calcModel: 1,
+    bMode: 'base',         // 'base' | 'counter'
+    counterType: 'rutesia', // 'rutesia' | 'mittis' | 'noi' | 'zelis'
+    searchScope: 'standard' // 'standard' | 'keepB'
+  },
+  A: createDefaultSideState({
+    elementKey: 'fire',
+    intuitiveAin: 6.0,
+    baseDegKey: 3,
+    effect: 'attack',
+    target: 'enemy_one'
+  }),
+  B: createDefaultSideState({
+    elementKey: 'water',
+    intuitiveAin: 4.0,
+    baseDegKey: 2,
+    effect: 'defense',
+    target: 'self'
+  })
+};
+
+function updateSliderFill(slider) {
+  if (!slider) return;
+  const min = parseFloat(slider.min);
+  const max = parseFloat(slider.max);
+  const val = parseFloat(slider.value);
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+  slider.style.setProperty('--pct', `${pct}%`);
+}
+
+function applyDualTheme(elKeyA, elKeyB, winner, counterModeDraw) {
+  const thA = (ELEMENTS[elKeyA] || ELEMENTS.fire).theme;
+  const thB = (ELEMENTS[elKeyB] || ELEMENTS.water).theme;
+  const root = document.documentElement;
+
+  root.style.setProperty('--el-a-primary', thA.primary);
+  root.style.setProperty('--el-a-accent', thA.accent);
+  root.style.setProperty('--el-a-glow', thA.glow);
+  root.style.setProperty('--el-a-surface', thA.surface);
+  root.style.setProperty('--el-a-border', thA.border);
+  root.style.setProperty('--el-a-on', thA.onPrimary);
+
+  root.style.setProperty('--el-b-primary', thB.primary);
+  root.style.setProperty('--el-b-accent', thB.accent);
+  root.style.setProperty('--el-b-glow', thB.glow);
+  root.style.setProperty('--el-b-surface', thB.surface);
+  root.style.setProperty('--el-b-border', thB.border);
+  root.style.setProperty('--el-b-on', thB.onPrimary);
+
+  let winTh = {
+    primary: '#38bdf8',
+    accent: '#7dd3fc',
+    glow: 'rgba(56, 189, 248, 0.25)',
+    surface: 'rgba(56, 189, 248, 0.10)',
+    border: 'rgba(56, 189, 248, 0.45)'
+  };
+  if (winner === 'A') winTh = thA;
+  else if (winner === 'B' && !counterModeDraw) winTh = thB;
+
+  root.style.setProperty('--win-primary', winTh.primary);
+  root.style.setProperty('--win-accent', winTh.accent);
+  root.style.setProperty('--win-glow', winTh.glow);
+  root.style.setProperty('--win-surface', winTh.surface);
+  root.style.setProperty('--win-border', winTh.border);
+}
+
+function formatSignedDiffNum(diff, decimals) {
+  const sign = diff >= 0 ? '+' : '';
+  const minDisplay = 0.5 * Math.pow(10, -decimals);
+  if (Math.abs(diff) > 0 && Math.abs(diff) < minDisplay) {
+    return `${sign}${diff.toFixed(Math.min(6, decimals + 3))}`;
+  }
+  return `${sign}${diff.toFixed(decimals)}`;
+}
+
+function formatDiffLine(diffStat, unit, decimals) {
+  if (!diffStat) return { hidden: true, matched: true, text: '' };
+  if (diffStat.isMatched) {
+    return { hidden: false, matched: true, text: '厳密値と一致 (差 0 / 0.00% / 1.000倍)' };
+  }
+  const pctSign = diffStat.pctErr >= 0 ? '+' : '';
+  const pctStr = Number.isFinite(diffStat.pctErr) ? `${pctSign}${diffStat.pctErr.toFixed(2)}%` : '∞%';
+  const ratioStr = Number.isFinite(diffStat.ratio) ? `${diffStat.ratio.toFixed(3)}倍` : '∞倍';
+  return {
+    hidden: false,
+    matched: false,
+    text: `対厳密差: ${formatSignedDiffNum(diffStat.diff, decimals)} ${unit} (${pctStr} / ${ratioStr}) [厳密: ${diffStat.exactVal.toFixed(decimals)} ${unit}]`
+  };
+}
+
+function applyMetricDiff(elId, diffStat, unit, decimals) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!diffStat) {
+    el.hidden = true;
+    return;
+  }
+  const res = formatDiffLine(diffStat, unit, decimals);
+  el.hidden = res.hidden;
+  el.className = `metric-diff${res.matched ? ' matched' : ''}`;
+  el.textContent = res.text;
+}
+
+function renderExactDiffSummary(result) {
+  const box = document.getElementById('exactDiffSummary');
+  if (!result.exactDiff) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  box.hidden = false;
+  const d = result.exactDiff;
+  const rows = [
+    { name: '術A エネルギー E_A', stat: d.eA, dec: 2, unit: 'R' },
+    { name: '術B エネルギー E_B', stat: d.eB, dec: 2, unit: 'R' },
+    { name: '残存エネルギー E_rem', stat: d.eRem, dec: 2, unit: 'R' },
+    { name: '貫通ダメージ D_rem,A', stat: d.dRemA, dec: 2, unit: 'T' },
+    { name: '術A コスト C_A', stat: d.cA, dec: 2, unit: 'Ar' },
+    { name: '術B コスト C_B', stat: d.cB, dec: 2, unit: 'Ar' },
+    { name: '残滓否定 C_neg', stat: d.cNeg, dec: 2, unit: 'Ar' }
+  ];
+
+  const rowsHtml = rows.map((r) => {
+    const s = r.stat;
+    const pctSign = s.pctErr >= 0 ? '+' : '';
+    const pctStr = s.isMatched ? '0.00%' : (Number.isFinite(s.pctErr) ? `${pctSign}${s.pctErr.toFixed(2)}%` : '∞%');
+    const ratioStr = s.isMatched ? '1.000倍' : (Number.isFinite(s.ratio) ? `${s.ratio.toFixed(3)}倍` : '∞倍');
+    const diffStr = s.isMatched ? '0' : `${formatSignedDiffNum(s.diff, r.dec)} ${r.unit}`;
+    return `
+      <tr>
+        <td>${r.name}</td>
+        <td>${s.exactVal.toFixed(r.dec)} ${r.unit}</td>
+        <td>${s.val.toFixed(r.dec)} ${r.unit}</td>
+        <td>${diffStr}</td>
+        <td>${pctStr} (${ratioStr})</td>
+      </tr>
+    `;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="diff-summary-title">対厳密計算（方式①）ずれ比較サマリー</div>
+    <table class="diff-summary-table">
+      <thead>
+        <tr>
+          <th>項目</th>
+          <th>厳密 (①)</th>
+          <th>現在モデル</th>
+          <th>数値差 (Δ)</th>
+          <th>比率 (誤差% / 倍率)</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+}
+
+function initSideControls(sideKey) {
+  const S = sideKey.toUpperCase();
+  const sideState = appState[S];
+
+  const elGrid = document.getElementById(`elementGrid${S}`);
+  elGrid.innerHTML = '';
+  for (const key of ELEMENT_ORDER) {
+    const el = ELEMENTS[key];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'element-btn';
+    btn.dataset.element = key;
+    btn.innerHTML = `
+      <span class="el-name">
+        <span class="el-dot" style="background:${el.theme.primary}; box-shadow:0 0 6px ${el.theme.glow}"></span>
+        <span>${el.name}</span>
+      </span>
+      <span class="el-raw">${el.prefixes.raw}</span>
+    `;
+    btn.addEventListener('click', () => {
+      sideState.elementKey = key;
+      renderAll();
+    });
+    elGrid.appendChild(btn);
+  }
+
+  const multRow = document.getElementById(`multiplierRow${S}`);
+  multRow.innerHTML = '';
+  for (const m of MULTIPLIERS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice-chip small';
+    btn.dataset.multiplier = String(m.factor);
+    btn.textContent = m.label;
+    btn.addEventListener('click', () => {
+      sideState.intensityMode = 'builder';
+      sideState.multiplier = m.factor;
+      renderAll();
+    });
+    multRow.appendChild(btn);
+  }
+
+  const subRow = document.getElementById(`subModRow${S}`);
+  subRow.innerHTML = '';
+  for (const k of SUB_MOD_ORDER) {
+    const sub = SUB_MODIFIERS[k];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice-chip small';
+    btn.dataset.submod = k;
+    btn.textContent = sub.label;
+    btn.addEventListener('click', () => {
+      sideState.intensityMode = 'builder';
+      sideState.subModKey = k;
+      renderAll();
+    });
+    subRow.appendChild(btn);
+  }
+}
+
+function renderSideModifiers(sideKey, sideState) {
+  const S = sideKey.toUpperCase();
+  const grid = document.getElementById(`modGrid${S}`);
+  grid.innerHTML = '';
+  const visibleMods = MODIFIERS.filter((m) => m.effect === sideState.effect);
+
+  for (const mod of visibleMods) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const isActive = sideState.modifiers.includes(mod.word);
+    const isDisabled = Boolean(mod.requiresFroistia && sideState.target !== 'field_all');
+    btn.className = `mod-chip${isActive && !isDisabled ? ' active' : ''}`;
+    btn.disabled = isDisabled;
+    const exclHtml = mod.exclLabel ? `<div class="mod-excl">${mod.exclLabel}</div>` : '';
+    btn.innerHTML = `
+      <div class="mod-top">
+        <span class="mod-word">${mod.word}</span>
+        <span class="mod-fe">+${mod.fe.toFixed(1)}</span>
+      </div>
+      <div class="mod-desc">${mod.desc}</div>
+      ${exclHtml}
+    `;
+    btn.addEventListener('click', () => {
+      if (isDisabled) return;
+      sideState.modifiers = toggleModifierList(sideState.modifiers, mod.word);
+      renderAll();
+    });
+    grid.appendChild(btn);
+  }
+}
+
+function renderSidePanel(sideKey, spell, phys) {
+  const S = sideKey.toUpperCase();
+  const sideState = appState[S];
+  const el = spell.element;
+
+  if (sideKey === 'a') {
+    document.getElementById('systemTagA').textContent = el.systemName;
+  }
+
+  document.querySelectorAll(`#elementGrid${S} .element-btn`).forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.element === sideState.elementKey);
+  });
+  document.getElementById(`elementInfoChip${S}`).textContent = `${el.name} (${el.prefixes.raw}) / F₁ = ${el.F1.toFixed(1)}`;
+
+  const aff = el.affinity;
+  const weakText = aff.weakAgainst.length > 0 ? aff.weakAgainst.join('・') : 'なし';
+  const strongText = aff.strongAgainst.length > 0 ? aff.strongAgainst.join('・') : 'なし';
+  document.getElementById(`affinityBar${S}`).innerHTML = `
+    <div class="affinity-row">
+      <span><span class="affinity-key strong-enemy">対自強位(不利):</span> ${weakText}</span>
+      <span><span class="affinity-key weak-enemy">対自弱位(有利):</span> ${strongText}</span>
+    </div>
+    <div class="affinity-note">${aff.note}</div>
+  `;
+
+  // 強度表示同期
+  const isIntuitive = sideState.intensityMode === 'intuitive';
+  document.getElementById(`modeIntuitiveBtn${S}`).classList.toggle('active', isIntuitive);
+  document.getElementById(`modeBuilderBtn${S}`).classList.toggle('active', !isIntuitive);
+  document.getElementById(`builderToggleSummary${S}`).textContent = isIntuitive
+    ? `直感スライダー中 (${spell.degLabel})`
+    : `構文組立中 (×${spell.multiplier.factor} / ${spell.baseDegree.label})`;
+
+  const ainSlider = document.getElementById(`ainSlider${S}`);
+  ainSlider.value = String(Math.min(21.0, Math.max(0.5, Math.round(spell.aIn * 2) / 2)));
+  document.getElementById(`ainVal${S}`).textContent = `${spell.aIn.toFixed(1)} S (${spell.degLabel})`;
+
+  document.querySelectorAll(`#multiplierRow${S} .choice-chip`).forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.multiplier) === sideState.multiplier);
+  });
+  const baseIdx = BASE_DEGREES.findIndex((d) => d.key === sideState.baseDegKey);
+  document.getElementById(`builderDegSlider${S}`).value = String(baseIdx >= 0 ? baseIdx : 1);
+  const bObj = getBaseDegreeObj(sideState.baseDegKey);
+  document.getElementById(`builderDegVal${S}`).textContent = `${bObj.label}${bObj.highWord ? ` ${bObj.highWord}` : ''} (${bObj.aBase.toFixed(1)} S)`;
+
+  document.querySelectorAll(`#subModRow${S} .choice-chip`).forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.submod === sideState.subModKey);
+  });
+
+  const bHintEl = document.getElementById(`builderHint${S}`);
+  if (spell.builderHint) {
+    bHintEl.textContent = spell.builderHint;
+    bHintEl.hidden = false;
+  } else {
+    bHintEl.hidden = true;
+  }
+
+  // 効果・対象同期
+  document.querySelectorAll(`#effectRow${S} .choice-chip`).forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.effect === sideState.effect);
+  });
+  document.querySelectorAll(`#targetRow${S} .choice-chip`).forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.target === sideState.target);
+  });
+  document.getElementById(`suffixChip${S}`).textContent = `${spell.suffixWord} / ${TARGET_META[sideState.target].label}${EFFECT_LABELS[sideState.effect]}`;
+
+  const isMulti = TARGET_META[sideState.target].isMulti;
+  document.getElementById(`targetCountBox${S}`).hidden = !isMulti;
+  document.getElementById(`targetCountSlider${S}`).value = String(sideState.targetCount);
+  const hasSpatialArea = spell.activeModifiers.some((m) => m.isSpatialArea);
+  document.getElementById(`targetCountLabel${S}`).innerHTML = hasSpatialArea
+    ? '面積負荷ユニット N（F₂ = N）'
+    : '対象人数 N（F₂ = N）';
+  document.getElementById(`targetCountVal${S}`).textContent = hasSpatialArea
+    ? `${sideState.targetCount} ユニット`
+    : `${sideState.targetCount} 人`;
+
+  document.getElementById(`barrierDurationBox${S}`).hidden = sideState.effect !== 'barrier';
+  document.getElementById(`barrierDurationSlider${S}`).value = String(sideState.barrierDuration);
+  document.getElementById(`barrierDurationVal${S}`).textContent = `${sideState.barrierDuration.toFixed(1)} フラリス`;
+
+  // 修飾詞
+  renderSideModifiers(sideKey, sideState);
+  const modNames = spell.activeModifiers.map((m) => m.word).join('+');
+  document.getElementById(`modSummaryTag${S}`).textContent = `Fₑ = ${phys.Fe.toFixed(2)}（${modNames || 'なし'}）`;
+  const modHintEl = document.getElementById(`modHint${S}`);
+  if (sideState.effect === 'barrier' && sideState.target !== 'field_all') {
+    modHintEl.textContent = '※ 場全体結界の6種（Meddico〜Ezerize）は「場全体 (froistia)」時のみ1つ選択可能です。';
+    modHintEl.hidden = false;
+  } else if (sideState.effect === 'barrier' && sideState.target === 'field_all') {
+    modHintEl.textContent = '※ 場全体結界の6種は排他制御により同時に1つのみ付与できます。';
+    modHintEl.hidden = false;
+  } else {
+    modHintEl.hidden = true;
+  }
+
+  // H, G, Fs
+  document.getElementById(`hSlider${S}`).value = String(sideState.H);
+  document.getElementById(`hVal${S}`).textContent = sideState.H.toFixed(2);
+  document.getElementById(`gSlider${S}`).value = String(sideState.gDeg);
+  document.getElementById(`gVal${S}`).textContent = `${sideState.gDeg.toFixed(1)}°`;
+  document.getElementById(`fsSlider${S}`).value = String(sideState.Fs);
+  document.getElementById(`fsVal${S}`).textContent = sideState.Fs.toFixed(2);
+
+  // フッター出力
+  if (sideKey === 'a' || appState.shared.bMode === 'base') {
+    const badges = calculateBadges(spell);
+    const strip = document.getElementById(`badgeStrip${S}`);
+    strip.innerHTML = '';
+    for (const b of badges) {
+      const sp = document.createElement('span');
+      sp.className = `status-badge ${b.type}`;
+      sp.textContent = b.label;
+      strip.appendChild(sp);
+    }
+    const modDesc = spell.activeModifiers.length > 0 ? ` + ${spell.activeModifiers.map((m) => m.desc).join('・')}` : '';
+    document.getElementById(`incantation${S}`).textContent = spell.incantation;
+    document.getElementById(`incantationDesc${S}`).textContent =
+      `${el.name}・${spell.degLabel}（${spell.aIn.toFixed(1)} S） / ${TARGET_META[spell.target].label}・${EFFECT_LABELS[spell.effect]}${modDesc}`;
+    document.getElementById(`outE${S}`).textContent = `${phys.E.toFixed(2)} R`;
+    document.getElementById(`outC${S}`).textContent = `${phys.C.toFixed(2)} Ar`;
+    document.getElementById(`outD${S}`).textContent = `${phys.D.toFixed(2)} T`;
+    const isAtk = spell.effect === 'attack';
+    document.getElementById(`outDMiniCard${S}`).classList.toggle('is-reference', !isAtk);
+    document.getElementById(`outDRef${S}`).hidden = isAtk;
+    document.getElementById(`outAout${S}`).textContent = `${phys.aOut.toFixed(3)} S (F=${phys.F.toFixed(2)})`;
+  }
+}
+
+function renderCollisionSvg(result) {
+  const svg = document.getElementById('collisionSvg');
+  const { spellA, physA, envB, spellB } = result;
+  const maxAin = Math.max(20.0, Math.ceil(spellB.aIn / 2) * 2);
+  const elKeyB = spellB.element.key;
+  const cfgB = getEffectiveSpellConfig(appState.B);
+
+  const points = [];
+  const step = maxAin <= 22 ? 0.25 : 0.5;
+  for (let a = 0.5; a <= maxAin + 1e-9; a += step) {
+    const clampedA = Math.min(maxAin, a);
+    const resInt = resolveIntuitiveIntensity(clampedA);
+    // 滑らかな曲線用に連続 aIn 計算を使用
+    const spDummy = { ...buildSpell({ ...cfgB, ...resInt }), aIn: clampedA };
+    const phB = computeSingleSpellModel(spDummy, envB, appState.shared.n, appState.shared.calcModel);
+    const col = computeCollisionEnergy(spellA.element.key, physA.E, elKeyB, phB.E);
+    points.push({ aIn: clampedA, yVal: col.signedErem });
+  }
+
+  // 境界点 (yVal = 0) を挿入して正負の塗分けを精密にする
+  const enriched = [];
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    if (i > 0) {
+      const prev = points[i - 1];
+      if ((prev.yVal > 0 && p.yVal < 0) || (prev.yVal < 0 && p.yVal > 0)) {
+        const t = prev.yVal / (prev.yVal - p.yVal);
+        enriched.push({ aIn: prev.aIn + t * (p.aIn - prev.aIn), yVal: 0 });
+      }
+    }
+    enriched.push(p);
+  }
+
+  let maxAbsY = physA.E;
+  for (const p of enriched) {
+    if (Math.abs(p.yVal) > maxAbsY) maxAbsY = Math.abs(p.yVal);
+  }
+  maxAbsY = Math.max(2.0, maxAbsY * 1.12);
+
+  const W = 760;
+  const H = 295;
+  const padL = 66;
+  const padR = 20;
+  const padT = 22;
+  const padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const zeroY = padT + plotH / 2;
+
+  const fmtAxisR = (val) => {
+    const av = Math.abs(val);
+    if (av >= 1e5) return val.toExponential(1);
+    if (av >= 100) return val.toFixed(0);
+    return val.toFixed(1);
+  };
+
+  const toX = (a) => padL + ((a - 0.5) / (maxAin - 0.5)) * plotW;
+  const toY = (v) => zeroY - (v / maxAbsY) * (plotH / 2);
+
+  // 正側と負側に分離して polyline / polygon 構築
+  const posCoords = enriched.map((p) => `${toX(p.aIn).toFixed(1)},${toY(Math.max(0, p.yVal)).toFixed(1)}`).join(' ');
+  const negCoords = enriched.map((p) => `${toX(p.aIn).toFixed(1)},${toY(Math.min(0, p.yVal)).toFixed(1)}`).join(' ');
+  const fullCoords = enriched.map((p) => `${toX(p.aIn).toFixed(1)},${toY(p.yVal).toFixed(1)}`).join(' ');
+
+  const posArea = `${toX(0.5).toFixed(1)},${zeroY.toFixed(1)} ${posCoords} ${toX(maxAin).toFixed(1)},${zeroY.toFixed(1)}`;
+  const negArea = `${toX(0.5).toFixed(1)},${zeroY.toFixed(1)} ${negCoords} ${toX(maxAin).toFixed(1)},${zeroY.toFixed(1)}`;
+
+  const thA = ELEMENTS[spellA.element.key].theme;
+  const thB = ELEMENTS[elKeyB].theme;
+
+  const degTicks = [1, 2, 4, 6, 8, 12, 16, 20].filter((x) => x <= maxAin);
+  const gridLines = degTicks.map((x) => {
+    const gx = toX(x).toFixed(1);
+    const lbl = x === 1 ? '半' : `${x / 2}度`;
+    return `
+      <line x1="${gx}" y1="${padT}" x2="${gx}" y2="${H - padB}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3,3" />
+      <text x="${gx}" y="${H - 12}" fill="#64748b" font-size="11" text-anchor="middle" font-family="monospace">${lbl}(${x}S)</text>
+    `;
+  }).join('');
+
+  // 現在点と完封境界点
+  const curYVal = result.mode === 'base' ? result.collision.signedErem : physA.E;
+  const curX = toX(Math.min(maxAin, spellB.aIn)).toFixed(1);
+  const curY = toY(curYVal).toFixed(1);
+
+  let boundaryMarker = '';
+  if (result.boundary.achievable && result.boundary.aInTie <= maxAin) {
+    const bx = toX(Math.max(0.5, result.boundary.aInTie)).toFixed(1);
+    boundaryMarker = `
+      <line x1="${bx}" y1="${padT}" x2="${bx}" y2="${H - padB}" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4,3" />
+      <circle cx="${bx}" cy="${zeroY.toFixed(1)}" r="5" fill="#34d399" stroke="#ffffff" stroke-width="1.5" />
+      <text x="${bx}" y="${padT + 11}" fill="#6ee7b7" font-size="10.5" text-anchor="middle" font-family="monospace">境界 ${result.boundary.aInTie.toFixed(2)}S</text>
+    `;
+  }
+
+  svg.innerHTML = `
+    <rect x="0" y="0" width="${W}" height="${H}" fill="#0b101b" rx="8" />
+    ${gridLines}
+    <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(148,163,184,0.14)" />
+    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(148,163,184,0.14)" />
+    <polygon points="${posArea}" fill="${thA.primary}" fill-opacity="0.18" />
+    <polygon points="${negArea}" fill="${thB.primary}" fill-opacity="0.20" />
+    <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,4" />
+    <polyline points="${fullCoords}" fill="none" stroke="#e2e8f0" stroke-width="2" />
+    ${boundaryMarker}
+    ${result.mode === 'base' ? `<circle cx="${curX}" cy="${curY}" r="5.5" fill="#facc15" stroke="#0b101b" stroke-width="2" />` : ''}
+    <text x="${padL - 6}" y="${padT + 9}" fill="${thA.accent}" font-size="11" text-anchor="end" font-family="monospace">+${fmtAxisR(maxAbsY)}R</text>
+    <text x="${padL - 6}" y="${zeroY + 4}" fill="#94a3b8" font-size="11" text-anchor="end" font-family="monospace">0 R</text>
+    <text x="${padL - 6}" y="${H - padB}" fill="${thB.accent}" font-size="11" text-anchor="end" font-family="monospace">-${fmtAxisR(maxAbsY)}R</text>
+  `;
+}
+
+function renderAll() {
+  const result = runCollisionScenario(appState.A, appState.B, appState.shared);
+  const { spellA, spellB, physA, physB, collision, residual, mitigation, countersA } = result;
+
+  applyDualTheme(
+    spellA.element.key,
+    spellB.element.key,
+    collision.winner,
+    result.mode === 'counter' && result.counterType !== 'zelis'
+  );
+
+  // ヘッダー・共有環境
+  document.getElementById('sigilA').textContent = spellA.element.prefixes.raw;
+  document.getElementById('sigilB').textContent =
+    result.mode === 'counter' ? result.counterType.toUpperCase() : spellB.element.prefixes.raw;
+
+  const modelLabels = {
+    1: '方式①: 厳密計算',
+    2: '方式②: K=1 近似',
+    3: '方式③: 4乗補正無視',
+    4: '方式④: 完全線形'
+  };
+  document.getElementById('modelBadge').textContent = modelLabels[appState.shared.calcModel];
+
+  document.getElementById('nSlider').value = String(appState.shared.n);
+  const nLabels = {
+    '0.5': '低干渉・隠密',
+    '0.8': '準標準・減衰',
+    '1.0': '一般状態',
+    '2.0': '高干渉・攻城',
+    '5.0': '極限干渉',
+    '10.0': '超極限干渉'
+  };
+  const nKey = appState.shared.n.toFixed(1);
+  document.getElementById('nVal').textContent = nLabels[nKey] ? `${nKey}（${nLabels[nKey]}）` : nKey;
+  document.querySelectorAll('#nPresetRow .choice-chip').forEach((btn) => {
+    btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.n) - appState.shared.n) < 1e-6);
+  });
+  document.querySelectorAll('#calcModelRow .choice-chip').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.model) === appState.shared.calcModel);
+  });
+
+  // 左右術式カード
+  renderSidePanel('a', spellA, physA);
+  renderSidePanel('b', spellB, physB);
+
+  // 術B 対抗術式切替同期
+  const isCounterMode = appState.shared.bMode === 'counter';
+  document.getElementById('bModeBaseBtn').classList.toggle('active', !isCounterMode);
+  document.getElementById('bModeCounterBtn').classList.toggle('active', isCounterMode);
+  document.getElementById('bCounterBox').hidden = !isCounterMode;
+  document.getElementById('bBaseInputWrap').hidden = isCounterMode;
+
+  if (isCounterMode) {
+    document.querySelectorAll('#counterChoiceGrid .counter-select-btn').forEach((btn) => {
+      const ct = btn.dataset.counter;
+      btn.classList.toggle('active', ct === appState.shared.counterType);
+      if (ct === 'rutesia') {
+        btn.disabled = !countersA.canRutesia;
+        btn.querySelector('.cs-sub').textContent = countersA.canRutesia
+          ? `強位転置で完全相殺 (${countersA.rutesia.cost.toFixed(2)} Ar)`
+          : '術Aに強位なし（雷・光・闇・原力は適用不可）';
+      } else {
+        btn.disabled = false;
+      }
+    });
+
+    const ci = countersA[appState.shared.counterType];
+    document.getElementById('counterDetailPreview').innerHTML = `
+      <div>推奨詠唱: <span class="counter-detail-spell">${ci.main}</span></div>
+      <div>詳細: ${ci.sub}</div>
+      <div>消費コスト: <strong>${ci.available ? ci.cost.toFixed(2) + ' Ar' : '不成立'}</strong>（術Aコスト ${physA.C.toFixed(2)} Ar × ${ci.mult.toFixed(3)}）</div>
+    `;
+
+    // 術Bフッターも対抗術式仕様で同期
+    const stripB = document.getElementById('badgeStripB');
+    stripB.innerHTML = `<span class="status-badge ${ci.available ? 'normal' : 'forbidden'}">${ci.available ? '対抗術式適用可' : '適用不可'}</span>`;
+    document.getElementById('incantationB').textContent = ci.main;
+    document.getElementById('incantationDescB').textContent = ci.sub;
+    document.getElementById('lblEB').innerHTML = appState.shared.counterType === 'rutesia'
+      ? '反転転置 E<sub>強</sub> (1/3)'
+      : appState.shared.counterType === 'mittis'
+        ? '反転内部量 E (50%)'
+        : '作用エネルギー';
+    document.getElementById('outEB').textContent = `${physB.E.toFixed(2)} R`;
+    document.getElementById('outCB').textContent = ci.available ? `${ci.cost.toFixed(2)} Ar` : '—';
+    document.getElementById('outDB').textContent = `${physB.D.toFixed(2)} T`;
+    document.getElementById('outDMiniCardB').classList.toggle('is-reference', appState.shared.counterType !== 'zelis');
+    document.getElementById('outDRefB').hidden = appState.shared.counterType === 'zelis';
+    document.getElementById('lblAoutB').innerHTML = '倍率 / 基準コスト T';
+    document.getElementById('outAoutB').textContent = `×${ci.mult.toFixed(3)} (T=${physA.C.toFixed(2)})`;
+  } else {
+    document.getElementById('lblEB').innerHTML = 'エネルギー E<sub>B</sub>';
+    document.getElementById('lblAoutB').innerHTML = '出力 A<sub>out,B</sub> / F<sub>B</sub>';
+  }
+
+  // スライダー塗り更新
+  document.querySelectorAll('input[type="range"]').forEach(updateSliderFill);
+
+  // ダッシュボード：厳密比較
+  renderExactDiffSummary(result);
+
+  // 1. 勝敗バナー・対向ゲージ・数式
+  document.getElementById('winnerHeadline').textContent = collision.headline;
+  document.getElementById('winnerSub').textContent = collision.sub;
+  document.getElementById('rulePill').textContent = collision.ruleLabel;
+  document.getElementById('collisionFormulaMain').textContent = collision.formulaLine;
+  document.getElementById('collisionFormulaNote').textContent = collision.detailNote;
+
+  const maxBarE = Math.max(physA.E, physB.E, 1e-6);
+  const pctA = Math.min(100, (physA.E / maxBarE) * 100);
+  const pctB = Math.min(100, (physB.E / maxBarE) * 100);
+  document.getElementById('barFillA').style.width = `${pctA.toFixed(1)}%`;
+  document.getElementById('barFillB').style.width = `${pctB.toFixed(1)}%`;
+  document.getElementById('gaugeLabelA').textContent = `術A (${spellA.element.name}): ${physA.E.toFixed(2)} R`;
+  document.getElementById('gaugeLabelB').textContent = result.mode === 'counter'
+    ? `術B (${appState.shared.counterType}): ${physB.E.toFixed(2)} R`
+    : `術B (${spellB.element.name}): ${physB.E.toFixed(2)} R`;
+  document.getElementById('gaugeCenter').textContent =
+    result.mode === 'counter' && result.counterType === 'zelis'
+      ? `180°反射 (${physA.E.toFixed(2)} R)`
+      : `E_rem = ${residual.eRem.toFixed(2)} R`;
+
+  const steps = [
+    {
+      title: 'Step 1. 衝突前エネルギー算出',
+      math: `E_A = [${physA.H.toFixed(2)} / ${(appState.shared.n + 1).toFixed(1)}] × ${physA.aOut.toFixed(4)}^${(appState.shared.n + 1).toFixed(1)} = ${physA.E.toFixed(4)} R ／ E_B = ${physB.E.toFixed(4)} R`,
+      sub: `空間係数 n = ${appState.shared.n.toFixed(1)} ／ 演算モデル = ${modelLabels[appState.shared.calcModel]}`
+    },
+    {
+      title: `Step 2. ${collision.ruleLabel}`,
+      math: collision.formulaLine,
+      sub: collision.detailNote
+    },
+    {
+      title: 'Step 3. 貫通残滓 E_rem → 出力・威力再評価',
+      math: `A_out,rem = ${residual.aOutRem.toFixed(4)} S → K_rem = ${(residual.KRem * 100).toFixed(2)}% → D_rem = ${residual.dRem.toFixed(4)} T`,
+      sub: `物理干渉残滓 J_rem = ${residual.jRem.toFixed(3)} Es (${residual.wPhysRem.toFixed(2)} kJ)`
+    },
+    {
+      title: 'Step 4. 残滓否定法 Noi（勝者負荷 F_勝 継承）',
+      math: residual.eRem > 0
+        ? `A_rem = ${Number.isFinite(residual.aRem) ? residual.aRem.toFixed(4) : '∞'} S, T_rem (F_勝=${residual.fWin.toFixed(2)}) = ${Number.isFinite(residual.tRem) ? residual.tRem.toFixed(3) : '∞'} Ar → C_neg = ${Number.isFinite(residual.cNeg) ? residual.cNeg.toFixed(3) : '∞'} Ar`
+        : '完全相殺 (E_rem = 0) のため Noi 逆算不要',
+      sub: residual.noiSub
+    }
+  ];
+  document.getElementById('collisionStepsList').innerHTML = steps.map((st) => `
+    <div class="step-row">
+      <div class="step-title">${st.title}</div>
+      <div class="step-math">${st.math}</div>
+      <div class="step-sub">${st.sub}</div>
+    </div>
+  `).join('');
+
+  // 2. 残存エネルギー・再評価
+  document.getElementById('resE').innerHTML = `${residual.eRem.toFixed(2)} <span class="unit">R</span>`;
+  document.getElementById('resRemainRate').textContent = `残存率 ${residual.remainRate.toFixed(1)}%`;
+  document.getElementById('resESub').textContent = collision.winner === 'draw'
+    ? '勝敗: 完全相殺'
+    : `勝者側: 術${collision.winner}（${collision.winner === 'A' ? spellA.element.name : (result.mode === 'counter' ? appState.shared.counterType : spellB.element.name)}）`;
+  applyMetricDiff('diffResE', result.exactDiff && result.exactDiff.eRem, 'R', 2);
+
+  document.getElementById('resAout').innerHTML = `${residual.aOutRem.toFixed(3)} <span class="unit">S</span>`;
+  document.getElementById('resKSub').textContent = `実体化係数 K_rem = ${(residual.KRem * 100).toFixed(2)}%`;
+  document.getElementById('resJW').innerHTML = `${residual.jRem.toFixed(2)} <span class="unit">Es</span> / ${residual.wPhysRem.toFixed(2)} <span class="unit">kJ</span>`;
+  document.getElementById('resJWSub').textContent = `1 Es = 3.683 kJ 換算（n = ${appState.shared.n.toFixed(1)}）`;
+
+  // 3. ダメージ軽減評価（機能3）
+  const isAtkA = spellA.effect === 'attack';
+  document.getElementById('dmgBeforeCard').classList.toggle('is-reference', !isAtkA);
+  document.getElementById('dmgBeforeTag').hidden = isAtkA;
+  document.getElementById('dmgAfterCard').classList.toggle('is-reference', !isAtkA);
+  document.getElementById('dmgAfterTag').hidden = isAtkA;
+
+  document.getElementById('dmgBefore').innerHTML = `${mitigation.dBefore.toFixed(2)} <span class="unit">T</span>`;
+  document.getElementById('dmgBeforeSub').textContent = `衝突前初期ダメージ (G_A = ${physA.gDeg.toFixed(1)}°)`;
+  document.getElementById('dmgAfter').innerHTML = `${mitigation.dAfter.toFixed(2)} <span class="unit">T</span>`;
+  document.getElementById('dmgAfterSub').textContent = `軽減量 ΔD = ${mitigation.deltaD.toFixed(2)} T（軽減率 ${mitigation.mitigationPct.toFixed(2)}%）`;
+  applyMetricDiff('diffDmgAfter', result.exactDiff && result.exactDiff.dRemA, 'T', 2);
+
+  document.getElementById('dmgEfficiency').innerHTML = `${mitigation.dmgEff.toFixed(2)} <span class="unit">T/Ar</span>`;
+  document.getElementById('dmgEfficiencySub').textContent = `ΔD / C_B = ${mitigation.deltaD.toFixed(2)} / ${physB.C.toFixed(2)}`;
+
+  const revBox = document.getElementById('dmgReverseBox');
+  if (mitigation.reverseDmg !== null && mitigation.reverseDmg > 0) {
+    revBox.hidden = false;
+    revBox.classList.toggle('is-reference', mitigation.reverseIsRef);
+    document.getElementById('dmgReverseTag').hidden = !mitigation.reverseIsRef;
+    document.getElementById('dmgReverseLabel').textContent = mitigation.reverseLabel;
+    document.getElementById('dmgReverseVal').innerHTML = `${mitigation.reverseDmg.toFixed(2)} <span class="unit">T</span>`;
+    document.getElementById('dmgReverseSub').textContent = mitigation.reverseSub;
+  } else {
+    revBox.hidden = true;
+  }
+
+  // 4. 残滓の否定法 Noi（F_勝継承）
+  document.getElementById('noiCostVal').innerHTML = Number.isFinite(residual.cNeg)
+    ? `${residual.cNeg.toFixed(2)} <span class="unit">Ar</span>`
+    : '∞ <span class="unit">Ar</span>';
+  document.getElementById('noiMultTag').textContent = Number.isFinite(residual.noiMult)
+    ? `倍率 ×${residual.noiMult.toFixed(2)}`
+    : '飽和超過';
+  document.getElementById('noiCostSub').textContent = residual.eRem > 0
+    ? `勝者側 術${collision.winner} の負荷 F_勝 = ${residual.fWin.toFixed(2)} Ar/S を適用`
+    : '残滓ゼロのため追加否定不要';
+  applyMetricDiff('diffNoiCost', result.exactDiff && result.exactDiff.cNeg, 'Ar', 2);
+
+  document.getElementById('noiParamsVal').innerHTML = Number.isFinite(residual.aRem)
+    ? `${residual.aRem.toFixed(3)} <span class="unit">S</span>`
+    : '∞ <span class="unit">S</span>';
+  document.getElementById('noiParamsSub').textContent = `F_勝 = ${residual.fWin.toFixed(2)} Ar/S / T_rem = ${Number.isFinite(residual.tRem) ? residual.tRem.toFixed(2) : '∞'} Ar`;
+  document.getElementById('noiSpellVal').textContent = residual.noiSpell;
+  document.getElementById('noiSpellSub').textContent = residual.noiSub;
+
+  // 5. コスト収支＆対抗術比較
+  document.getElementById('costACardVal').innerHTML = `${physA.C.toFixed(2)} <span class="unit">Ar</span>`;
+  document.getElementById('costAOverload').textContent = `過負荷 ×${physA.overload.toFixed(2)}`;
+  document.getElementById('costACardSub').textContent = `F_A = ${physA.F.toFixed(2)} Ar/S`;
+  applyMetricDiff('diffCostA', result.exactDiff && result.exactDiff.cA, 'Ar', 2);
+
+  document.getElementById('costBCardVal').innerHTML = `${physB.C.toFixed(2)} <span class="unit">Ar</span>`;
+  document.getElementById('costBOverload').textContent = result.mode === 'counter'
+    ? `対抗倍率 ×${result.counterInfo.mult.toFixed(3)}`
+    : `過負荷 ×${physB.overload.toFixed(2)}`;
+  document.getElementById('costBCardSub').textContent = result.mode === 'counter'
+    ? `基準コスト T = C_A (${physA.C.toFixed(2)} Ar)`
+    : `F_B = ${physB.F.toFixed(2)} Ar/S`;
+  applyMetricDiff('diffCostB', result.exactDiff && result.exactDiff.cB, 'Ar', 2);
+
+  const costRatio = physA.C > 1e-12 ? physB.C / physA.C : 1;
+  document.getElementById('costRatioTag').textContent = `対A ${(costRatio * 100).toFixed(1)}%`;
+  if (collision.winner === 'A') {
+    document.getElementById('costVerdictVal').textContent = `迎撃突破（残滓消去込 ${(physB.C + (Number.isFinite(residual.cNeg) ? residual.cNeg : 0)).toFixed(2)} Ar）`;
+    document.getElementById('costVerdictSub').textContent = `術Aの貫通により追加対処が必要な状態`;
+  } else if (costRatio < 1 - 1e-6) {
+    document.getElementById('costVerdictVal').textContent = `約 1/${(1 / costRatio).toFixed(2)} の低コストで完封`;
+    document.getElementById('costVerdictSub').textContent = `敵側に重いコスト (${physA.C.toFixed(2)} Ar) を背負わせる優位交換`;
+  } else {
+    document.getElementById('costVerdictVal').textContent = `術Aの ${costRatio.toFixed(2)}倍 コストで対処`;
+    document.getElementById('costVerdictSub').textContent = result.mode === 'counter' && result.counterType === 'zelis'
+      ? `3倍コストの代償に術Aを完全奪取・反射`
+      : `より安価な別属性・対抗術式の検討余地あり`;
+  }
+
+  // 対抗術式横断比較カード
+  const counterCmp = document.getElementById('counterCompareGrid');
+  const bestK = countersA.bestKey;
+  counterCmp.innerHTML = `
+    <div class="counter-item ${bestK === 'rutesia' ? 'best' : ''} ${!countersA.canRutesia ? 'disabled' : ''}">
+      <div class="counter-head"><span>ルテシア法 (Rutesia)</span><span>41/36 T</span></div>
+      <div class="counter-cost">${countersA.canRutesia ? `${countersA.rutesia.cost.toFixed(2)} Ar` : '適用不可'}</div>
+      <div class="counter-spell">${countersA.rutesia.main}</div>
+      <div class="counter-sub">${countersA.rutesia.sub}</div>
+    </div>
+    <div class="counter-item ${bestK === 'mittis' || bestK === 'noi_mittis_tie' ? 'best' : ''}">
+      <div class="counter-head"><span>半反転法 (Mittis)</span><span>1.500 T</span></div>
+      <div class="counter-cost">${countersA.mittis.cost.toFixed(2)} Ar</div>
+      <div class="counter-spell">${countersA.mittis.main}</div>
+      <div class="counter-sub">${countersA.mittis.sub}</div>
+    </div>
+    <div class="counter-item ${bestK === 'noi' || bestK === 'noi_mittis_tie' ? 'best' : ''}">
+      <div class="counter-head"><span>否定法 (Noi)</span><span>×${countersA.noi.mult.toFixed(3)}</span></div>
+      <div class="counter-cost">${countersA.noi.cost.toFixed(2)} Ar</div>
+      <div class="counter-spell">${countersA.noi.main}</div>
+      <div class="counter-sub">${countersA.noi.sub}</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-head"><span>一般反転 (Zelis)</span><span>3.000 T</span></div>
+      <div class="counter-cost">${countersA.zelis.cost.toFixed(2)} Ar</div>
+      <div class="counter-spell">${countersA.zelis.main}</div>
+      <div class="counter-sub">${countersA.zelis.sub}</div>
+    </div>
+  `;
+
+  // 6. 完封境界ナビ ＋ 最安迎撃探索 Top 5（機能2）
+  document.getElementById('boundaryTitle').textContent = `選択中の術B属性（${spellB.element.name}）における対 術A 完封ライン`;
+  const bd = result.boundary;
+  if (!bd.achievable) {
+    document.getElementById('boundaryMain').textContent = '空間飽和限界 (τ) 超過：単一術式での完全相殺不可';
+    document.getElementById('boundarySub').textContent = `必要 E_B* = ${bd.eBTie.toFixed(2)} R — ${bd.reason}`;
+  } else if (!bd.withinSlider || !bd.bestDiscrete) {
+    document.getElementById('boundaryMain').textContent = `理論必要強度 A_in,B* = ${bd.aInTie.toFixed(2)} S（10度2分 21.0 S 超過）`;
+    document.getElementById('boundarySub').textContent = `${bd.relationHint}: E_B* = ${bd.eBTie.toFixed(2)} R（通常範囲外）`;
+  } else {
+    const disc = bd.bestDiscrete;
+    document.getElementById('boundaryMain').textContent =
+      `最小完封: ${disc.spell.incantation}（${disc.spell.aIn.toFixed(1)} S / ${disc.phys.C.toFixed(2)} Ar）`;
+    document.getElementById('boundarySub').textContent =
+      `${bd.relationHint}: E_B* = ${bd.eBTie.toFixed(2)} R ／ 連続境界 A_in,B* = ${bd.aInTie.toFixed(3)} S`;
+  }
+
+  document.querySelectorAll('#searchScopeRow .tab-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.scope === appState.shared.searchScope);
+  });
+
+  const rankBody = document.getElementById('defenseRankBody');
+  if (result.cheapestTop5.length === 0) {
+    rankBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#fca5a5;">全9属性（≤21.0 S）で単一術式による完封不可 — 対抗術式（Rutesia / Mittis / Noi）または複数術併用を推奨</td></tr>';
+  } else {
+    rankBody.innerHTML = result.cheapestTop5.map((cand, idx) => {
+      const ratio = physA.C > 1e-12 ? (cand.phys.C / physA.C) * 100 : 100;
+      return `
+        <tr>
+          <td class="mono">#${idx + 1}</td>
+          <td><strong>${cand.element.name}</strong> <small style="color:var(--text-dim)">(${cand.ruleShort})</small></td>
+          <td class="mono">${cand.spell.incantation}</td>
+          <td class="mono">${cand.spell.aIn.toFixed(1)} S</td>
+          <td class="mono">${cand.phys.C.toFixed(2)} Ar <small style="color:var(--text-dim)">(${ratio.toFixed(0)}%)</small></td>
+          <td class="mono">${cand.col.eRem.toFixed(2)} R</td>
+          <td><button type="button" class="btn-apply-mini" data-apply-el="${cand.element.key}" data-apply-ain="${cand.spell.aIn}">術Bへ反映</button></td>
+        </tr>
+      `;
+    }).join('');
+    rankBody.querySelectorAll('.btn-apply-mini').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        appState.shared.bMode = 'base';
+        appState.B.elementKey = btn.dataset.applyEl;
+        appState.B.intensityMode = 'intuitive';
+        appState.B.intuitiveAin = parseFloat(btn.dataset.applyAin);
+        if (appState.shared.searchScope === 'standard') {
+          appState.B.effect = 'defense';
+          appState.B.target = 'self';
+          appState.B.modifiers = [];
+        }
+        renderAll();
+      });
+    });
+  }
+
+  // 7. SVG グラフ描画
+  renderCollisionSvg(result);
+}
+
+function handleSideParse(sideKey, rawText) {
+  const S = sideKey.toUpperCase();
+  const sideState = appState[S];
+  const input = document.getElementById(`parseInput${S}`);
+  const text = typeof rawText === 'string' ? rawText : input.value;
+  if (typeof rawText === 'string') input.value = rawText;
+
+  const res = parseIncantation(text);
+  const fb = document.getElementById(`parseFeedback${S}`);
+
+  if (res.canApply) {
+    const p = res.parsed;
+    sideState.elementKey = p.elementKey;
+    sideState.multiplier = p.multiplier;
+    sideState.baseDegKey = p.baseDegKey;
+    sideState.subModKey = p.subModKey;
+    sideState.effect = p.effect;
+    sideState.target = p.target;
+    sideState.modifiers = p.modifiers;
+
+    const candAin =
+      (MULTIPLIERS.find((m) => m.factor === p.multiplier) || MULTIPLIERS[0]).factor *
+      getBaseDegreeObj(p.baseDegKey).aBase +
+      (SUB_MODIFIERS[p.subModKey] || SUB_MODIFIERS.none).delta;
+
+    if (p.multiplier === 1 && candAin >= 0.5 && candAin <= 21.0 && !(p.baseDegKey === 0.5 && (p.subModKey === 'miles' || p.subModKey === 'istia'))) {
+      sideState.intensityMode = 'intuitive';
+      sideState.intuitiveAin = candAin;
+    } else {
+      sideState.intensityMode = 'builder';
+    }
+    renderAll();
+  }
+
+  const lines = [];
+  for (const e of res.errors) lines.push(`【エラー】${e}`);
+  for (const w of res.warnings) lines.push(`【注意】${w}`);
+  for (const i of res.infos) lines.push(`【補足】${i}`);
+
+  fb.hidden = false;
+  if (res.errors.length > 0) {
+    fb.className = 'parser-feedback err';
+    fb.textContent = lines.join(' ／ ');
+  } else if (res.warnings.length > 0) {
+    fb.className = 'parser-feedback warn';
+    fb.textContent = lines.join(' ／ ');
+  } else {
+    const rebuilt = buildSpell(getEffectiveSpellConfig(sideState)).incantation;
+    fb.className = 'parser-feedback ok';
+    fb.textContent = `反映: 「${rebuilt}」${lines.length ? ' ' + lines.join(' ／ ') : ''}`;
+  }
+}
+
+function bindSideEvents(sideKey) {
+  const S = sideKey.toUpperCase();
+  const sideState = appState[S];
+
+  document.getElementById(`parseBtn${S}`).addEventListener('click', () => handleSideParse(sideKey));
+  document.getElementById(`parseInput${S}`).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSideParse(sideKey);
+    }
+  });
+
+  document.getElementById(`ainSlider${S}`).addEventListener('input', (e) => {
+    sideState.intensityMode = 'intuitive';
+    sideState.intuitiveAin = parseFloat(e.target.value);
+    renderAll();
+  });
+
+  document.getElementById(`modeIntuitiveBtn${S}`).addEventListener('click', () => {
+    const curAin = buildSpell(getEffectiveSpellConfig(sideState)).aIn;
+    sideState.intuitiveAin = Math.min(21.0, Math.max(0.5, Math.round(curAin * 2) / 2));
+    sideState.intensityMode = 'intuitive';
+    renderAll();
+  });
+
+  document.getElementById(`modeBuilderBtn${S}`).addEventListener('click', () => {
+    if (sideState.intensityMode === 'intuitive') {
+      const resolved = resolveIntuitiveIntensity(sideState.intuitiveAin);
+      sideState.multiplier = resolved.multiplier;
+      sideState.baseDegKey = resolved.baseDegKey;
+      sideState.subModKey = resolved.subModKey;
+    }
+    sideState.intensityMode = 'builder';
+    renderAll();
+  });
+
+  document.getElementById(`builderDegSlider${S}`).addEventListener('input', (e) => {
+    sideState.intensityMode = 'builder';
+    const idx = parseInt(e.target.value, 10);
+    sideState.baseDegKey = (BASE_DEGREES[idx] || BASE_DEGREES[1]).key;
+    renderAll();
+  });
+
+  // 効果変更（「攻撃」→「敵1人」、「防御」→「自分」をデフォルト設定）
+  document.querySelectorAll(`#effectRow${S} .choice-chip`).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextEffect = btn.dataset.effect;
+      if (sideState.effect !== nextEffect) {
+        sideState.effect = nextEffect;
+        if (nextEffect === 'attack') sideState.target = 'enemy_one';
+        else if (nextEffect === 'defense') sideState.target = 'self';
+      }
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll(`#targetRow${S} .choice-chip`).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sideState.target = btn.dataset.target;
+      renderAll();
+    });
+  });
+
+  document.getElementById(`targetCountSlider${S}`).addEventListener('input', (e) => {
+    sideState.targetCount = parseInt(e.target.value, 10);
+    renderAll();
+  });
+  document.getElementById(`barrierDurationSlider${S}`).addEventListener('input', (e) => {
+    sideState.barrierDuration = parseFloat(e.target.value);
+    renderAll();
+  });
+
+  document.getElementById(`hSlider${S}`).addEventListener('input', (e) => {
+    sideState.H = parseFloat(e.target.value);
+    renderAll();
+  });
+  document.getElementById(`gSlider${S}`).addEventListener('input', (e) => {
+    sideState.gDeg = parseFloat(e.target.value);
+    renderAll();
+  });
+  document.getElementById(`fsSlider${S}`).addEventListener('input', (e) => {
+    sideState.Fs = parseFloat(e.target.value);
+    renderAll();
+  });
+
+  document.getElementById(`copyBtn${S}`).addEventListener('click', () => {
+    const text = document.getElementById(`incantation${S}`).textContent;
+    const btn = document.getElementById(`copyBtn${S}`);
+    const mark = () => {
+      btn.textContent = 'コピー済';
+      setTimeout(() => { btn.textContent = 'コピー'; }, 1300);
+    };
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); mark(); } catch (_) {}
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(mark).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+}
+
+function bindGlobalEvents() {
+  document.getElementById('nSlider').addEventListener('input', (e) => {
+    appState.shared.n = parseFloat(e.target.value);
+    renderAll();
+  });
+  document.querySelectorAll('#nPresetRow .choice-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      appState.shared.n = parseFloat(btn.dataset.n);
+      renderAll();
+    });
+  });
+  document.querySelectorAll('#calcModelRow .choice-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      appState.shared.calcModel = parseInt(btn.dataset.model, 10);
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('.preset-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      appState.shared.bMode = 'base';
+      handleSideParse('a', chip.dataset.a);
+      handleSideParse('b', chip.dataset.b);
+    });
+  });
+
+  document.getElementById('swapSpellsBtn').addEventListener('click', () => {
+    const copyA = { ...appState.A, modifiers: [...appState.A.modifiers] };
+    const copyB = { ...appState.B, modifiers: [...appState.B.modifiers] };
+    appState.A = copyB;
+    appState.B = copyA;
+    appState.shared.bMode = 'base';
+    renderAll();
+  });
+
+  document.getElementById('bModeBaseBtn').addEventListener('click', () => {
+    appState.shared.bMode = 'base';
+    renderAll();
+  });
+  document.getElementById('bModeCounterBtn').addEventListener('click', () => {
+    appState.shared.bMode = 'counter';
+    renderAll();
+  });
+
+  document.querySelectorAll('#counterChoiceGrid .counter-select-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      appState.shared.counterType = btn.dataset.counter;
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('#searchScopeRow .tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      appState.shared.searchScope = btn.dataset.scope;
+      renderAll();
+    });
+  });
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    initSideControls('a');
+    initSideControls('b');
+    bindSideEvents('a');
+    bindSideEvents('b');
+    bindGlobalEvents();
+    renderAll();
+  });
+}
+
+const IphcedicaCollision = {
+  IPHCEDICA_CONSTANTS,
+  ELEMENTS,
+  MULTIPLIERS,
+  BASE_DEGREES,
+  SUB_MODIFIERS,
+  SUFFIX_MATRIX,
+  MODIFIERS,
+  toggleModifierList,
+  resolveIntuitiveIntensity,
+  formatDegreeMinute,
+  buildSpell,
+  parseIncantation,
+  computeSingleSpellModel,
+  calculateCounterSpellsForA,
+  classifyElementPair,
+  computeCollisionEnergy,
+  evaluateResidual,
+  computeBoundaryForElement,
+  findCheapestInterceptions,
+  runCollisionScenario
+};
+
+if (typeof window !== 'undefined') {
+  window.IphcedicaCollision = IphcedicaCollision;
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = IphcedicaCollision;
+}
+  </script>
+</body>
+</html>

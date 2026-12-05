@@ -1,0 +1,3874 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iphcedica 1D リアルタイム魔術戦闘シミュレータ</title>
+  <style>
+    :root {
+      --bg-base: #0b0f17;
+      --bg-panel: #131926;
+      --bg-card: #1a2234;
+      --bg-input: #0e131e;
+      --border: #28344d;
+      --border-light: #3b4b6b;
+      --text-main: #e6edf7;
+      --text-muted: #8b9bb4;
+      --text-dim: #5e6d87;
+      --accent-cyan: #38bdf8;
+      --accent-blue: #3b82f6;
+      --accent-gold: #f59e0b;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --p1-color: #38bdf8;
+      --p2-color: #f43f5e;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+      --font-sans: 'Inter', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header & Controls */
+    .top-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-badge {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .control-group label {
+      color: var(--text-muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    input[type="number"] {
+      width: 68px;
+      font-family: var(--font-mono);
+    }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      background: #232e45;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+    button.primary:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    button.danger {
+      background: #991b1b;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    button.danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    button.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Fighters Status Row */
+    .status-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .fighter-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .fighter-card.p1 {
+      border-top: 3px solid var(--p1-color);
+    }
+
+    .fighter-card.p2 {
+      border-top: 3px solid var(--p2-color);
+    }
+
+    .fighter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fighter-name {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .bar-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #090d14;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.08s linear;
+    }
+
+    .bar-fill.hp-p1 { background: linear-gradient(90deg, #059669, #34d399); }
+    .bar-fill.hp-p2 { background: linear-gradient(90deg, #be123c, #fb7185); }
+    .bar-fill.mp { background: linear-gradient(90deg, #2563eb, #38bdf8); }
+    .bar-fill.ct { background: linear-gradient(90deg, #d97706, #fbbf24); }
+
+    .vs-center {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 140px;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .clock-display {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-cyan);
+    }
+
+    .match-state {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+    }
+
+    .match-state.paused {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .match-state.finished {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    /* 1D Battlefield Canvas */
+    .arena-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .arena-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    #battleCanvas {
+      width: 100%;
+      height: 230px;
+      background: radial-gradient(ellipse at center, #121a2a 0%, #090d16 100%);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Main Lower Grid: Vertical Stack (Wide Console on top, Logs below) */
+    .lower-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .console-split-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .sub-console-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sub-console-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    /* Incantation Input & Preview */
+    .typing-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .incantation-input {
+      flex: 1;
+      min-width: 220px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 8px 12px;
+      background: #070a11;
+      border: 1px solid var(--border-light);
+      color: #fff;
+      border-radius: 7px;
+      outline: none;
+    }
+
+    .incantation-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .preview-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+    }
+
+    .preview-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11.5px;
+    }
+
+    .hint-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      min-height: 24px;
+    }
+
+    .hint-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #172033;
+      border: 1px solid #304163;
+      color: #93c5fd;
+      cursor: pointer;
+    }
+
+    .hint-chip:hover {
+      background: #1e3a5f;
+      border-color: var(--accent-cyan);
+    }
+
+    /* Quick Selection Grid */
+    .selector-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .selector-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .btn-grid-9 {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .elem-btn {
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      font-size: 12px;
+      border-width: 1px;
+      position: relative;
+    }
+
+    .elem-btn .sub {
+      font-size: 9.5px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .elem-btn.selected {
+      box-shadow: 0 0 12px var(--sel-glow, rgba(56, 189, 248, 0.4));
+      border-color: var(--sel-color, #38bdf8);
+      background: #1f2a40;
+    }
+
+    .deg-btn {
+      padding: 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .deg-btn .word {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-cyan);
+    }
+
+    .deg-btn .stats {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .eff-btn {
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11.5px;
+    }
+
+    .eff-btn .word {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+
+    /* Tabs & Logs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      background: var(--bg-input);
+    }
+
+    .tab-btn.active {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .log-list {
+      height: 330px;
+      overflow-y: auto;
+      background: #080b12;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .log-entry {
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: #101624;
+      border-left: 3px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .log-entry.cast-p1 { border-left-color: var(--p1-color); }
+    .log-entry.cast-p2 { border-left-color: var(--p2-color); }
+    .log-entry.collision { border-left-color: var(--accent-gold); background: #181620; }
+    .log-entry.hit { border-left-color: var(--accent-red); background: #1e1217; }
+    .log-entry.system { border-left-color: var(--accent-purple); }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .log-formula {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #93c5fd;
+    }
+
+    .ref-panel {
+      height: 330px;
+      overflow-y: auto;
+      background: #080b12;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      margin-bottom: 10px;
+    }
+
+    .ref-table th, .ref-table td {
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      text-align: left;
+    }
+
+    .ref-table th {
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    .caster-switcher {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .caster-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+    .caster-pill.p1.active { background: #0284c7; border-color: #38bdf8; }
+    .caster-pill.p2.active { background: #e11d48; border-color: #fb7185; }
+
+    .error-text {
+      color: #f87171;
+      font-weight: 600;
+    }
+
+    .ok-text {
+      color: #4ade80;
+    }
+
+    .console-mode-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .console-mode-btn {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .console-mode-btn.active {
+      background: #1e293b;
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .counter-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .btn-grid-counter {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .live-targets-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-height: 34px;
+      align-items: center;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .nearest-box {
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 7px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nearest-btn {
+      padding: 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: #171e30;
+      border-color: #4c3b73;
+    }
+
+    .nearest-btn:hover:not(:disabled) {
+      border-color: #c084fc;
+      background: #232042;
+    }
+
+    .nearest-btn .cost {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #c4b5fd;
+    }
+
+    .btn-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .btn-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .btn-grid-10 {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .selector-builder-box {
+      background: #101624;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .builder-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .builder-row-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mini-btn {
+      padding: 4px 3px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .mini-btn.active {
+      background: #1e3a5f;
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .hit-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+    }
+
+    .hit-badge.has-hits {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .granularity-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .granularity-pill {
+      padding: 2px 7px;
+      font-size: 10.5px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .granularity-pill.active {
+      background: #3b2d63;
+      border-color: #c084fc;
+      color: #f3e8ff;
+    }
+
+    .live-target-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #162033;
+      border: 1px solid var(--border-light);
+    }
+
+    @media (max-width: 1080px) {
+      .console-split-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-grid-9 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Configuration & Match Control Bar -->
+    <div class="top-bar">
+      <div class="title-group">
+        <span class="title-badge">IPHCEDICA SIM v1.0</span>
+        <div>
+          <h1>魔術言語 Iphcedica — 1D リアルタイム戦闘シミュレータ</h1>
+          <div class="subtitle">CDE理論 ver 3.1・基底法基礎 ver 2.0・強度調整論 ver 2.0・対術法 (転換/反転/否定) 完全準拠（距離10秒 / CT 1.0秒）</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="control-group">
+          <label>対戦モード</label>
+          <select id="battleMode">
+            <option value="cpu">vs CPU (AI)</option>
+            <option value="pvp">両陣営手動（検証用）</option>
+          </select>
+        </div>
+
+        <div class="control-group" id="aiTypeGroup">
+          <label>CPU戦術</label>
+          <select id="aiStrategy">
+            <option value="balanced">バランス型（迎撃＋攻撃）</option>
+            <option value="counter">水2度カウンター重視</option>
+            <option value="rush">3度必殺刃連打</option>
+            <option value="dummy">サンドボックス（待機）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>防御術挙動</label>
+          <select id="defenseMode" title="基底法の瞬間防御術（salis等）の1Dレーン上での挙動">
+            <option value="counter">迎撃反撃あり（余剰Eで貫通）</option>
+            <option value="pure">純防御（相殺後ダメージ0）</option>
+            <option value="shield">自陣前方シールド（x=8%定置）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>初期体力(T)</label>
+          <input type="number" id="initHp" value="100" min="10" max="9999" step="10" />
+          <label>魔力(Ar)</label>
+          <input type="number" id="initMp" value="100" min="10" max="9999" step="10" />
+        </div>
+
+        <div class="control-group">
+          <label>速度</label>
+          <select id="simSpeed">
+            <option value="0.25">0.25x</option>
+            <option value="0.5" selected>0.5x (標準)</option>
+            <option value="1">1.0x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2.0x</option>
+          </select>
+        </div>
+
+        <button id="pauseBtn">一時停止</button>
+        <button id="resetBtn" class="danger">リセット / 開始</button>
+      </div>
+    </div>
+
+    <!-- Fighter Status Cards -->
+    <div class="status-row">
+      <div class="fighter-card p1">
+        <div class="fighter-header">
+          <div class="fighter-name">
+            <span style="color:var(--p1-color)">●</span> 術師 A (Player 1)
+            <span class="tag">x = 0%</span>
+          </div>
+          <span class="tag" id="p1CastCount">詠唱: 0回</span>
+        </div>
+        <div class="bar-block">
+          <div class="bar-label">
+            <span>体力 (D_r)</span>
+            <span id="p1HpText">100.00 / 100.00 T</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill hp-p1" id="p1HpBar" style="width:100%"></div></div>
+        </div>
+        <div class="bar-block">
+          <div class="bar-label">
+            <span>所有魔力 (Ar)</span>
+            <span id="p1MpText">100.00 / 100.00 Ar</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill mp" id="p1MpBar" style="width:100%"></div></div>
+        </div>
+        <div class="bar-block">
+          <div class="bar-label">
+            <span>クールタイム (1.0s)</span>
+            <span id="p1CtText">READY</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill ct" id="p1CtBar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="vs-center">
+        <div style="font-size:11px; color:var(--text-muted)">経過時間</div>
+        <div class="clock-display" id="clockText">00.0s</div>
+        <div class="match-state" id="matchStateBadge">戦闘中</div>
+        <div style="font-size:10.5px; color:var(--text-dim); margin-top:2px;">弾速: 10%/s (片道10s)</div>
+      </div>
+
+      <div class="fighter-card p2">
+        <div class="fighter-header">
+          <div class="fighter-name">
+            <span style="color:var(--p2-color)">●</span> <span id="p2Title">術師 B (CPU)</span>
+            <span class="tag">x = 100%</span>
+          </div>
+          <span class="tag" id="p2CastCount">詠唱: 0回</span>
+        </div>
+        <div class="bar-block">
+          <div class="bar-label">
+            <span>体力 (D_r)</span>
+            <span id="p2HpText">100.00 / 100.00 T</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill hp-p2" id="p2HpBar" style="width:100%"></div></div>
+        </div>
+        <div class="bar-block">
+          <div class="bar-label">
+            <span>所有魔力 (Ar)</span>
+            <span id="p2MpText">100.00 / 100.00 Ar</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill mp" id="p2MpBar" style="width:100%"></div></div>
+        </div>
+        <div class="bar-block">
+          <div class="bar-label">
+            <span>クールタイム (1.0s)</span>
+            <span id="p2CtText">READY</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill ct" id="p2CtBar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1D Battlefield Canvas -->
+    <div class="arena-panel">
+      <div class="arena-header">
+        <span>1次元直線戦場（術師A ←→ 術師B 距離 100% / 到達 10.0秒） <span style="color:#93c5fd; font-size:11px; margin-left:8px;">💡 戦場の弾・結界をクリックでセレクタ指定可</span></span>
+        <span id="activeEntitiesText" style="font-family:var(--font-mono)">飛翔術: 0 / 結界: 0</span>
+      </div>
+      <canvas id="battleCanvas" width="1200" height="230"></canvas>
+    </div>
+
+    <!-- Lower Grid: Incantation Console & Logs -->
+    <div class="lower-grid">
+      <!-- Left: Incantation Console (C: Typing & Quick Buttons) -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>詠唱コンソール（タイピング &amp; ボタン両対応）</span>
+          <div class="caster-switcher">
+            <span style="font-size:11px; color:var(--text-muted)">操作対象:</span>
+            <button id="selectCasterP1" class="caster-pill p1 active">P1 (左)</button>
+            <button id="selectCasterP2" class="caster-pill p2">P2 (右)</button>
+            <label style="font-size:11px; color:var(--text-muted); margin-left:6px; cursor:pointer; display:flex; align-items:center; gap:4px;">
+              <input type="checkbox" id="instantCastToggle" /> ボタンで即発動
+            </label>
+          </div>
+        </div>
+
+        <!-- Typing Box -->
+        <div class="typing-row">
+          <input
+            type="text"
+            id="incantationInput"
+            class="incantation-input"
+            placeholder="例: Arith ozete rito / Noi Reth'tel / Rutesia iste / Ary_Tellen estra Iste"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="castP1Btn" class="primary">P1 発動 (Enter)</button>
+          <button id="castP2Btn" style="border-color:var(--p2-color); color:#fda4af;">P2 発動</button>
+        </div>
+
+        <!-- Real-time Syntax & CDE Preview -->
+        <div class="preview-box" id="spellPreview">
+          <span style="color:var(--text-muted)">詠唱文を入力または下のボタンで選択してください</span>
+        </div>
+
+        <!-- Contextual Autocomplete / Hint Chips -->
+        <div class="hint-chips" id="hintChips"></div>
+
+        <!-- Split Consoles: Base/Sub-Degree (Left) & Counter-Arcane (Right) -->
+        <div class="console-split-grid">
+          <!-- Left Card: Base + Sub-Degree Panel -->
+          <div id="consoleBasePanel" class="sub-console-card">
+            <div class="sub-console-title">
+              <span>基底法・細度法（攻撃 / 防御 / 結界）</span>
+              <span style="font-size:11px; color:var(--text-muted); font-weight:400;">[前句] ([細度詞]) [後句]</span>
+            </div>
+
+            <!-- Step 1: Element Selection -->
+            <div class="selector-section">
+              <div class="selector-label">
+                <span>① 属性選択（前句の系統・属性固有負荷 F₁）</span>
+                <span style="font-family:var(--font-mono)">水F₁=0.8 / 標準1.0 / 光闇1.2 / 雷1.5</span>
+              </div>
+              <div class="btn-grid-9" id="elementGrid"></div>
+            </div>
+
+            <!-- Step 2: Degree Selection -->
+            <div class="selector-section">
+              <div class="selector-label">
+                <span>② 強度選択（基底法4段階: 半度〜3度）</span>
+                <span style="font-family:var(--font-mono)">1度=2.0S / 3度=6.0S (D/C最大)</span>
+              </div>
+              <div class="btn-grid-4" id="degreeGrid"></div>
+            </div>
+
+            <!-- Step 2b: Sub-degree Selection -->
+            <div class="selector-section">
+              <div class="selector-label">
+                <span>②-b 細度調整（1分 = 0.500 S / 制御負荷ゼロ F_e=1.0）</span>
+                <span style="font-family:var(--font-mono)">0度1分 = 半度 ozete (0.5S)</span>
+              </div>
+              <div class="btn-grid-4" id="subDegreeGrid"></div>
+            </div>
+
+            <!-- Step 3: Suffix Effect Selection -->
+            <div class="selector-section">
+              <div class="selector-label">
+                <span>③ 効果・後句選択（選択属性の系統へ自動変換）</span>
+                <span id="suffixGroupLabel" style="font-family:var(--font-mono)">系統: 第二後句</span>
+              </div>
+              <div class="btn-grid-5" id="effectGrid"></div>
+            </div>
+          </div>
+
+          <!-- Right Card: Counter-Arcane Panel -->
+          <div id="consoleCounterPanel" class="sub-console-card">
+            <div class="sub-console-title">
+              <span style="color:#c084fc;">対抗魔術（否定 / 反転 / 転換・転置）</span>
+              <span style="font-size:11px; color:var(--text-muted); font-weight:400;">分岐点: 1度2分(3.0S)でNoi=Mittis</span>
+            </div>
+
+            <div class="nearest-box">
+              <div class="selector-label">
+                <span style="color:#d8b4fe;">⚡ 1クリック最近接迎撃（一番近い敵術へ即発動）</span>
+                <span id="nearestTargetInfo" style="font-family:var(--font-mono); color:#94a3b8;">対象なし</span>
+              </div>
+              <div class="btn-grid-3">
+                <button id="quickNearestRutesia" class="nearest-btn">
+                  <strong>ルテシア法 (Rutesia)</strong>
+                  <span class="cost" id="nearestRutesiaInfo">対象なし</span>
+                </button>
+                <button id="quickNearestMittis" class="nearest-btn">
+                  <strong>半反転 (Mittis)</strong>
+                  <span class="cost" id="nearestMittisInfo">対象なし</span>
+                </button>
+                <button id="quickNearestNoi" class="nearest-btn">
+                  <strong>否定法 (Noi)</strong>
+                  <span class="cost" id="nearestNoiInfo">対象なし</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="selector-section">
+              <div class="selector-label">
+                <span>① 対抗魔術・技法選択</span>
+                <span style="font-family:var(--font-mono)">Rutesiaは強弱5属性限定</span>
+              </div>
+              <div class="btn-grid-counter" id="counterMethodGrid"></div>
+            </div>
+
+            <div class="selector-section">
+              <div class="selector-label">
+                <span>② 目的語セレクタ（クイック指定 / 条件ビルダー / 戦場クリック）</span>
+                <span id="selectorSyntaxPreview" style="font-family:var(--font-mono); color:#c4b5fd;">iste</span>
+              </div>
+
+              <!-- Quick Macro Selectors with Live Hit Counts -->
+              <div class="btn-grid-3" id="counterSelectorGrid"></div>
+
+              <!-- Condition Combination Builder -->
+              <div class="selector-builder-box">
+                <div class="builder-row">
+                  <div class="builder-row-label">
+                    <span>属性フィルタ（Lv1原格 / Lv2前句）</span>
+                    <span style="font-family:var(--font-mono)">指定なしで属性不問</span>
+                  </div>
+                  <div class="btn-grid-10" id="builderElemGrid"></div>
+                </div>
+                <div class="builder-row">
+                  <div class="builder-row-label">
+                    <span>度数帯・一致精度（二捨三入 / pize厳密 / 細度）</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+                    <div class="btn-grid-5" id="builderDegGrid"></div>
+                    <div class="btn-grid-5" id="builderPrecGrid"></div>
+                  </div>
+                </div>
+                <div class="builder-row">
+                  <div class="builder-row-label">
+                    <span>役割フィルタ（Lv3 / Lv4後句）</span>
+                    <span id="builderRoleNote" style="font-family:var(--font-mono)">系統自動選択</span>
+                  </div>
+                  <div class="btn-grid-6" id="builderRoleGrid"></div>
+                </div>
+              </div>
+
+              <!-- Live Field Targets & Click Extraction Granularity -->
+              <div class="granularity-bar">
+                <span style="font-size:10.5px; color:var(--text-muted);">戦場クリック抽出粒度:</span>
+                <button class="granularity-pill active" data-gran="lv2">Lv2: 前句(属性×度数)</button>
+                <button class="granularity-pill" data-gran="lv4">Lv4: 完全基底</button>
+                <button class="granularity-pill" data-gran="lv1">Lv1: 属性全域</button>
+              </div>
+              <div class="live-targets-box" id="liveTargetsBox">
+                <span style="font-size:11px; color:var(--text-muted)">戦場上の術なし</span>
+              </div>
+            </div>
+
+            <div class="selector-section" id="conversionTargetSection">
+              <div class="selector-label">
+                <span>③ 転換先属性（転換・転置時に適用）</span>
+                <label style="font-size:11px; color:#38bdf8; cursor:pointer; display:flex; align-items:center; gap:4px;">
+                  <input type="checkbox" id="waterBypassToggle" /> 水転置 (mia Sela: T/3・異系列限定)
+                </label>
+              </div>
+              <div class="btn-grid-9" id="conversionTargetGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Combat Log & Reference -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>戦闘・数理演算ログ / 仕様リファレンス</span>
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="logs">戦闘ログ</button>
+            <button class="tab-btn" data-tab="affinity">属性相性＆衝突則</button>
+            <button class="tab-btn" data-tab="lexicon">全語彙早見表</button>
+          </div>
+        </div>
+
+        <div id="tab-logs" class="log-list"></div>
+
+        <div id="tab-affinity" class="ref-panel" style="display:none;">
+          <h4 style="margin:0 0 6px; color:var(--accent-cyan);">5大エネルギー衝突ルール（属性相性・エネルギー論 ver 2.0）</h4>
+          <table class="ref-table">
+            <thead>
+              <tr><th>規則</th><th>属性条件</th><th>残存エネルギー E_rem（勝者）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>(1) 通常接触</td><td>相性なしの異属性間</td><td><code>E_A - E_B</code></td></tr>
+              <tr><td>(2) 同属性</td><td>完全に同じ属性同士</td><td><code>(E_A - E_B) * (1 - E_B / (2*E_A))</code></td></tr>
+              <tr><td>(3) 強弱相性</td><td>熱(水&gt;炎&gt;氷&gt;水)<br>地(水&gt;土&gt;風&gt;水)<br>対水(雷&gt;水)</td><td>強勝(E_強&gt;0.5E_弱): <code>E_強 - 0.5*E_弱</code><br>弱勝(E_弱&gt;2E_強): <code>E_弱 - 2.0*E_強</code></td></tr>
+              <tr><td>(4) 相克関係</td><td>光 ⇔ 闇</td><td><code>(E_A - E_B) * (1 + E_B / E_A)</code></td></tr>
+              <tr><td>(5) 原力接触</td><td>原力 vs 他8属性</td><td>原力勝: <code>(E_A - E_B)*(1 - (2/3)*(1 - exp(-(τ/2)*E_B)))</code><br>他勝: <code>E_A - E_B</code></td></tr>
+            </tbody>
+          </table>
+          <h4 style="margin:8px 0 6px; color:var(--accent-cyan);">CDE理論 ver 3.1 基準値（F=1.0, H=1.0, G=π/2）</h4>
+          <table class="ref-table">
+            <thead>
+              <tr><th>強度</th><th>入力 A_in</th><th>出力 A_out</th><th>コスト C</th><th>エネルギー E</th><th>威力 D</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>半度</td><td>1.0 S</td><td>1.000 S</td><td>1.00 Ar</td><td>0.50 R</td><td>1.00 T</td></tr>
+              <tr><td>1度 (制圧)</td><td>2.0 S</td><td>1.995 S</td><td>2.02 Ar</td><td>1.99 R</td><td>2.70 T</td></tr>
+              <tr><td>2度 (相殺盾)</td><td>4.0 S</td><td>3.851 S</td><td>4.66 Ar</td><td>7.41 R</td><td>17.30 T</td></tr>
+              <tr><td>3度 (必殺刃)</td><td>6.0 S</td><td>5.158 S</td><td>10.99 Ar</td><td>13.30 R</td><td>63.92 T</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="tab-lexicon" class="ref-panel" style="display:none;">
+          <h4 style="margin:0 0 6px; color:var(--accent-cyan);">前句語彙（9属性 × 半度〜3度）</h4>
+          <table class="ref-table" id="lexiconPrefixTable"></table>
+          <h4 style="margin:8px 0 6px; color:var(--accent-cyan);">後句語彙（4系統・主用途＋例外対象）</h4>
+          <table class="ref-table" id="lexiconSuffixTable"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Iphcedica Specification Data & Mathematical Engine (ver 3.1 / 2.0)
+    // =========================================================================
+    const TAU = 2 * Math.PI;
+    const CONSTANTS = {
+      TAU,
+      H: 1.0,
+      A0: 1.0,
+      D0: 1.0,
+      F0: 1.0,
+      G: Math.PI / 2,
+      TRAVEL_TIME: 10.0, // seconds from 0% to 100%
+      SPEED: 10.0,       // % per second
+      COOLDOWN: 1.0,     // seconds after cast
+      BARRIER_DURATION: 10.0 // 1 flalis = 10s
+    };
+
+    const ELEMENTS = {
+      fire:    { id: 'fire',    name: '炎',   root: 'Aro',   group: 2, f1: 1.0, color: '#ff5a36', glow: 'rgba(255,90,54,0.45)',  prefix: { half: 'Arith',  '1': 'Aramos',  '2': 'Areze',   '3': 'Ary_Tellen' } },
+      ice:     { id: 'ice',     name: '氷',   root: 'Iste',  group: 2, f1: 1.0, color: '#38bdf8', glow: 'rgba(56,189,248,0.45)', prefix: { half: 'Isa',    '1': 'Isiras',  '2': 'Izein',   '3': 'Ize_Mize' } },
+      wind:    { id: 'wind',    name: '風',   root: 'Elen',  group: 2, f1: 1.0, color: '#4ade80', glow: 'rgba(74,222,128,0.45)', prefix: { half: 'Elitto', '1': 'Elun',    '2': 'Elasti',  '3': 'En_Sadia' } },
+      earth:   { id: 'earth',   name: '土',   root: 'Olti',  group: 2, f1: 1.0, color: '#d97706', glow: 'rgba(217,119,6,0.45)',  prefix: { half: 'Olato',  '1': 'Ogamis',  '2': 'Ogriye',  '3': 'Olte_Gaia' } },
+      water:   { id: 'water',   name: '水',   root: 'Sela',  group: 1, f1: 0.8, color: '#3b82f6', glow: 'rgba(59,130,246,0.45)', prefix: { half: 'Selis',  '1': 'Selan',   '2': 'Selotte', '3': 'Sei_Lames' }, aliases: { 'sel_lames': '3' } },
+      thunder: { id: 'thunder', name: '雷',   root: 'Volgo', group: 1, f1: 1.5, color: '#facc15', glow: 'rgba(250,204,21,0.45)', prefix: { half: 'Venth',  '1': 'Viasto',  '2': 'Venze',   '3': 'Vai_Lectus' } },
+      light:   { id: 'light',   name: '光',   root: 'Frei',  group: 3, f1: 1.2, color: '#fef08a', glow: 'rgba(254,240,138,0.55)',prefix: { half: 'Metlei', '1': 'Granrei', '2': 'Ailei',   '3': 'Lei_Sadiei' } },
+      dark:    { id: 'dark',    name: '闇',   root: 'Uras',  group: 3, f1: 1.2, color: '#a855f7', glow: 'rgba(168,85,247,0.45)', prefix: { half: 'Urande', '1': 'Uritto',  '2': 'Urola',   '3': 'Uru_Vadme' } },
+      force:   { id: 'force',   name: '原力', root: 'Tanti', group: 4, f1: 1.0, color: '#e2e8f0', glow: 'rgba(226,232,240,0.5)', prefix: { half: 'Tasto',  '1': 'Teila',   '2': 'Tolonze', '3': 'Tante_Meila' } }
+    };
+
+    const ELEMENT_ORDER = ['fire', 'ice', 'wind', 'earth', 'water', 'thunder', 'light', 'dark', 'force'];
+
+    const DEGREES = {
+      half: { id: 'half', label: '半度', ain: 1.0, note: '観測/牽制' },
+      '1':  { id: '1',    label: '1度',  ain: 2.0, note: 'D/E最小' },
+      '2':  { id: '2',    label: '2度',  ain: 4.0, note: 'E/C最大' },
+      '3':  { id: '3',    label: '3度',  ain: 6.0, note: 'D/C極大' }
+    };
+    const DEGREE_ORDER = ['half', '1', '2', '3'];
+
+    const SUB_DEGREES = {
+      none:  { id: 'none',  word: '',      label: '標準 (±0分)',   delta: 0.0 },
+      ozete: { id: 'ozete', word: 'ozete', label: 'ozete (-0.5S)', delta: -0.5 },
+      miles: { id: 'miles', word: 'miles', label: 'miles (+0.5S)', delta: 0.5 },
+      istia: { id: 'istia', word: 'istia', label: 'istia (+1.0S)', delta: 1.0 }
+    };
+    const SUB_DEGREE_ORDER = ['none', 'ozete', 'miles', 'istia'];
+
+    const DEGREE_GENERAL_SELECTORS = {
+      iente:     'half',
+      edute:     '1',
+      hicte:     '2',
+      dilissete: '3'
+    };
+
+    const ELEMENT_ROOT_LOOKUP = new Map();
+    for (const elem of Object.values(ELEMENTS)) {
+      ELEMENT_ROOT_LOOKUP.set(elem.root.toLowerCase(), elem);
+    }
+    ELEMENT_ROOT_LOOKUP.set('ta', ELEMENTS.force);
+
+    const GROUP_NAMES = {
+      1: '第一後句 (水・雷)',
+      2: '第二後句 (炎・氷・風・土)',
+      3: '第三後句 (光・闇)',
+      4: '第四後句 (原力)'
+    };
+
+    // Suffix definitions per group (all 60 words from 基底法基礎 ver 2.0)
+    const GROUP_SUFFIXES = {
+      1: [
+        { word: 'meis',         effect: 'attack',  target: 'enemy',   label: '攻撃(敵1人)' },
+        { word: 'meze',         effect: 'attack',  target: 'enemies', label: '攻撃(敵全体)' },
+        { word: 'mei_tellis',   effect: 'attack',  target: 'self',    label: '攻撃(自分・まれ)' },
+        { word: 'mei_teses',    effect: 'attack',  target: 'allies',  label: '攻撃(味方・まれ)' },
+        { word: 'mei_toladis',  effect: 'attack',  target: 'field',   label: '攻撃(場・まれ)' },
+        { word: 'salis',        effect: 'defense', target: 'self',    label: '防御(自分)' },
+        { word: 'salize',       effect: 'defense', target: 'allies',  label: '防御(味方全体)' },
+        { word: 'sale_mefia',   effect: 'defense', target: 'enemy',   label: '防御(敵1人・まれ)' },
+        { word: 'sale_mesten',  effect: 'defense', target: 'enemies', label: '防御(敵全体・まれ)' },
+        { word: 'sale_toladis', effect: 'defense', target: 'field',   label: '防御(場・まれ)' },
+        { word: 'gralis',       effect: 'barrier', target: 'self',    label: '結界(自分)' },
+        { word: 'graze',        effect: 'barrier', target: 'allies',  label: '結界(味方全体)' }
+      ],
+      2: [
+        { word: 'rito',         effect: 'attack',  target: 'enemy',   label: '攻撃(敵1人)' },
+        { word: 'rize',         effect: 'attack',  target: 'enemies', label: '攻撃(敵全体)' },
+        { word: 'rite_tellis',  effect: 'attack',  target: 'self',    label: '攻撃(自分・まれ)' },
+        { word: 'rite_teses',   effect: 'attack',  target: 'allies',  label: '攻撃(味方・まれ)' },
+        { word: 'rite_toladis', effect: 'attack',  target: 'field',   label: '攻撃(場・まれ)' },
+        { word: 'elis',         effect: 'defense', target: 'self',    label: '防御(自分)' },
+        { word: 'elize',        effect: 'defense', target: 'allies',  label: '防御(味方全体)' },
+        { word: 'elle_mefia',   effect: 'defense', target: 'enemy',   label: '防御(敵1人・まれ)' },
+        { word: 'elle_mesten',  effect: 'defense', target: 'enemies', label: '防御(敵全体・まれ)' },
+        { word: 'elle_toladis', effect: 'defense', target: 'field',   label: '防御(場・まれ)' },
+        { word: 'Elulis',       effect: 'barrier', target: 'self',    label: '結界(自分)' },
+        { word: 'Eluze',        effect: 'barrier', target: 'allies',  label: '結界(味方全体)' }
+      ],
+      3: [
+        { word: 'wente',         effect: 'attack',  target: 'enemy',   label: '攻撃(敵1人)' },
+        { word: 'weze',          effect: 'attack',  target: 'enemies', label: '攻撃(敵全体)' },
+        { word: 'wilo_tellis',   effect: 'attack',  target: 'self',    label: '攻撃(自分・まれ)' },
+        { word: 'wilo_teses',    effect: 'attack',  target: 'allies',  label: '攻撃(味方・まれ)' },
+        { word: 'wilo_toladis',  effect: 'attack',  target: 'field',   label: '攻撃(場・まれ)' },
+        { word: 'tholis',        effect: 'defense', target: 'self',    label: '防御(自分)' },
+        { word: 'tholeze',       effect: 'defense', target: 'allies',  label: '防御(味方全体)' },
+        { word: 'thole_mefia',   effect: 'defense', target: 'enemy',   label: '防御(敵1人・まれ)' },
+        { word: 'thole_mesten',  effect: 'defense', target: 'enemies', label: '防御(敵全体・まれ)' },
+        { word: 'thole_toladis', effect: 'defense', target: 'field',   label: '防御(場・まれ)' },
+        { word: 'jelis',         effect: 'barrier', target: 'self',    label: '結界(自分)' },
+        { word: 'jeze',          effect: 'barrier', target: 'allies',  label: '結界(味方全体)' }
+      ],
+      4: [
+        { word: 'fralotto',        effect: 'attack',  target: 'enemy',   label: '攻撃(敵1人)' },
+        { word: 'fraloze',         effect: 'attack',  target: 'enemies', label: '攻撃(敵全体)' },
+        { word: 'anfraze_tellis',  effect: 'attack',  target: 'self',    label: '攻撃(自分・まれ)' },
+        { word: 'anfraze_teses',   effect: 'attack',  target: 'allies',  label: '攻撃(味方・まれ)' },
+        { word: 'anfraze_toladis', effect: 'attack',  target: 'field',   label: '攻撃(場・まれ)' },
+        { word: 'sasti',           effect: 'defense', target: 'self',    label: '防御(自分)' },
+        { word: 'saseze',          effect: 'defense', target: 'allies',  label: '防御(味方全体)' },
+        { word: 'sas_mefia',       effect: 'defense', target: 'enemy',   label: '防御(敵1人・まれ)' },
+        { word: 'sas_mesten',      effect: 'defense', target: 'enemies', label: '防御(敵全体・まれ)' },
+        { word: 'sas_toladis',     effect: 'defense', target: 'field',   label: '防御(場・まれ)' },
+        { word: 'pialis',          effect: 'barrier', target: 'self',    label: '結界(自分)' },
+        { word: 'pieze',           effect: 'barrier', target: 'allies',  label: '結界(味方全体)' }
+      ]
+    };
+
+    const COMMON_BARRIER_SUFFIXES = [
+      { word: 'qualen',   effect: 'barrier', target: 'enemy',   label: '対敵結界(敵1人)' },
+      { word: 'quaze',    effect: 'barrier', target: 'enemies', label: '対敵結界(敵全体)' },
+      { word: 'froistia', effect: 'barrier', target: 'field',   label: '環境結界(場全体)' }
+    ];
+
+    // Quick effect buttons mapping
+    const QUICK_EFFECTS = [
+      { id: 'attack_enemy',  label: '攻撃 (敵1人)', effect: 'attack',  target: 'enemy' },
+      { id: 'defense_self',  label: '防御 (自分)',   effect: 'defense', target: 'self' },
+      { id: 'barrier_self',  label: '結界 (自分)',   effect: 'barrier', target: 'self' },
+      { id: 'barrier_enemy', label: '結界 (敵1人)',  effect: 'barrier', target: 'enemy' },
+      { id: 'barrier_field', label: '結界 (場全体)', effect: 'barrier', target: 'field' }
+    ];
+
+    // Build lookup maps
+    const PREFIX_LOOKUP = new Map();
+    for (const elem of Object.values(ELEMENTS)) {
+      for (const [degId, word] of Object.entries(elem.prefix)) {
+        PREFIX_LOOKUP.set(word.toLowerCase(), { elem, degId, canonicalWord: word });
+      }
+      if (elem.aliases) {
+        for (const [aliasWord, degId] of Object.entries(elem.aliases)) {
+          PREFIX_LOOKUP.set(aliasWord.toLowerCase(), { elem, degId, canonicalWord: elem.prefix[degId] });
+        }
+      }
+    }
+
+    function getSuffixesForGroup(group) {
+      return [...GROUP_SUFFIXES[group], ...COMMON_BARRIER_SUFFIXES];
+    }
+
+    function findSuffixForGroup(group, rawWord) {
+      const lower = rawWord.toLowerCase();
+      return getSuffixesForGroup(group).find(s => s.word.toLowerCase() === lower) || null;
+    }
+
+    function getCanonicalSuffix(group, effect, target) {
+      return getSuffixesForGroup(group).find(s => s.effect === effect && s.target === target) || null;
+    }
+
+    // CDE & Cost calculations
+    function computeSpellMetrics(elem, degId, suffixObj, subDegId = 'none') {
+      const deg = DEGREES[degId];
+      const sub = SUB_DEGREES[subDegId] || SUB_DEGREES.none;
+      const ain = Math.max(0.5, deg.ain + sub.delta);
+      const overload = 1 + Math.pow(ain / TAU, 4);
+      const aout = ain / Math.pow(overload, 0.25);
+      const k = 1 - Math.exp(-TAU * aout * aout);
+
+      const f1 = elem.f1;
+      const f2 = (suffixObj.target === 'field') ? 2.0 : 1.0; // 1v1: N_total = 2
+      const f3 = 1.0; // attack=1, defense=1, barrier=1 (1 flalis)
+      const fe = 1.0, fs = 1.0, f0 = CONSTANTS.F0;
+      const f = f1 * f2 * f3 * fe * fs * f0;
+
+      const cost = ain * f * overload;
+      const energy = 0.5 * CONSTANTS.H * aout * aout;
+      const damage = CONSTANTS.D0 * k * Math.exp(aout / CONSTANTS.A0 - 1) * Math.sin(CONSTANTS.G);
+
+      return { ain, aout, k, overload, f, f1, f2, f3, cost, energy, damage };
+    }
+
+    function energyToDamage(energy) {
+      if (energy <= 1e-9) return 0;
+      const aout = Math.sqrt((2 * energy) / CONSTANTS.H);
+      const k = 1 - Math.exp(-TAU * aout * aout);
+      return CONSTANTS.D0 * k * Math.exp(aout / CONSTANTS.A0 - 1) * Math.sin(CONSTANTS.G);
+    }
+
+    // Reverse-compute equivalent A_in and base cost T from residual energy E_rem
+    function energyToEquivalentState(energy, f) {
+      if (energy <= 1e-9) return { aout: 0, ain: 0, baseCost: 0 };
+      const aout = Math.sqrt((2 * energy) / CONSTANTS.H);
+      const ratio4 = Math.pow(aout / TAU, 4);
+      const denom = Math.max(1e-6, 1 - ratio4);
+      const ain = aout / Math.pow(denom, 0.25);
+      const baseCost = ain * f * (1 + Math.pow(ain / TAU, 4));
+      return { aout, ain, baseCost };
+    }
+
+    function getSpellCurrentState(spell) {
+      if (Math.abs(spell.energy - spell.initialEnergy) <= 1e-6) {
+        return { ain: spell.ain, baseCost: spell.baseCost };
+      }
+      const eq = energyToEquivalentState(spell.energy, spell.f);
+      return { ain: eq.ain, baseCost: eq.baseCost };
+    }
+
+    function formatDegreeLabel(ain) {
+      const totalMin = Math.round(ain / 0.5);
+      const deg = Math.floor(totalMin / 4);
+      const min = totalMin % 4;
+      if (deg === 0 && min === 2) return '半度';
+      if (min === 0) return `${deg}度`;
+      return `${deg}度${min}分`;
+    }
+
+    // Elemental Advantage Table (strong -> weak)
+    const ADVANTAGES = {
+      water:   new Set(['fire', 'earth']),
+      fire:    new Set(['ice']),
+      ice:     new Set(['water']),
+      earth:   new Set(['wind']),
+      wind:    new Set(['water']),
+      thunder: new Set(['water'])
+    };
+
+    function isStrongAgainst(elemA, elemB) {
+      return ADVANTAGES[elemA]?.has(elemB) || false;
+    }
+
+    // Five Collision Rules (属性相性・エネルギー論 ver 2.0)
+    function resolveCollision(spell1, spell2) {
+      const e1 = spell1.energy;
+      const e2 = spell2.energy;
+      const attr1 = spell1.elem.id;
+      const attr2 = spell2.elem.id;
+
+      // Exact tie check for symmetric rules
+      if (Math.abs(e1 - e2) <= 1e-9 && !isStrongAgainst(attr1, attr2) && !isStrongAgainst(attr2, attr1)) {
+        return { winner: 0, remEnergy: 0, rule: '完全相殺', detail: `E₁(${e1.toFixed(2)}) = E₂(${e2.toFixed(2)})` };
+      }
+
+      // Rule (3): Strong vs Weak (1:2 offset)
+      if (isStrongAgainst(attr1, attr2) || isStrongAgainst(attr2, attr1)) {
+        const s1Strong = isStrongAgainst(attr1, attr2);
+        const eStrong = s1Strong ? e1 : e2;
+        const eWeak   = s1Strong ? e2 : e1;
+        const strongAttrName = s1Strong ? spell1.elem.name : spell2.elem.name;
+        const weakAttrName   = s1Strong ? spell2.elem.name : spell1.elem.name;
+
+        if (Math.abs(eStrong - 0.5 * eWeak) <= 1e-9) {
+          return {
+            winner: 0,
+            remEnergy: 0,
+            rule: '強弱1対2相殺 (均衡)',
+            detail: `${strongAttrName}(${eStrong.toFixed(2)}) = 0.5×${weakAttrName}(${eWeak.toFixed(2)})`
+          };
+        } else if (eStrong > 0.5 * eWeak) {
+          const rem = eStrong - 0.5 * eWeak;
+          return {
+            winner: s1Strong ? 1 : 2,
+            remEnergy: rem,
+            rule: '強弱1対2相殺 (強勝)',
+            detail: `${strongAttrName} ${eStrong.toFixed(2)} - 0.5×${weakAttrName} ${eWeak.toFixed(2)} = ${rem.toFixed(2)} R`
+          };
+        } else {
+          const rem = eWeak - 2.0 * eStrong;
+          return {
+            winner: s1Strong ? 2 : 1,
+            remEnergy: rem,
+            rule: '強弱1対2相殺 (弱逆転勝)',
+            detail: `${weakAttrName} ${eWeak.toFixed(2)} - 2×${strongAttrName} ${eStrong.toFixed(2)} = ${rem.toFixed(2)} R`
+          };
+        }
+      }
+
+      const s1Larger = e1 >= e2;
+      const eA = s1Larger ? e1 : e2;
+      const eB = s1Larger ? e2 : e1;
+      const winnerIdx = s1Larger ? 1 : 2;
+      const ratio = eA > 0 ? eB / eA : 0;
+
+      // Rule (2): Same element linear interference decay
+      if (attr1 === attr2) {
+        const factor = 1 - eB / (2 * eA);
+        const rem = (eA - eB) * factor;
+        return {
+          winner: rem <= 1e-9 ? 0 : winnerIdx,
+          remEnergy: rem,
+          rule: '同属性線形減衰',
+          detail: `(${eA.toFixed(2)} - ${eB.toFixed(2)}) × (1 - r/2=${factor.toFixed(3)}) = ${rem.toFixed(2)} R`
+        };
+      }
+
+      // Rule (4): Antagonism Light vs Dark resonant amplification
+      if ((attr1 === 'light' && attr2 === 'dark') || (attr1 === 'dark' && attr2 === 'light')) {
+        const factor = 1 + ratio;
+        const rem = (eA - eB) * factor;
+        return {
+          winner: rem <= 1e-9 ? 0 : winnerIdx,
+          remEnergy: rem,
+          rule: '光闇拮抗共鳴増幅',
+          detail: `(${eA.toFixed(2)} - ${eB.toFixed(2)}) × (1 + r=${factor.toFixed(3)}) = ${rem.toFixed(2)} R`
+        };
+      }
+
+      // Rule (5): Force (Tanti) vs other 8 elements
+      if (attr1 === 'force' || attr2 === 'force') {
+        const forceWon = (winnerIdx === 1 && attr1 === 'force') || (winnerIdx === 2 && attr2 === 'force');
+        if (forceWon) {
+          const factor = 1 - (2 / 3) * (1 - Math.exp(-(TAU / 2) * eB));
+          const rem = (eA - eB) * factor;
+          return {
+            winner: rem <= 1e-9 ? 0 : winnerIdx,
+            remEnergy: rem,
+            rule: '原力τ飽和減衰',
+            detail: `(${eA.toFixed(2)} - ${eB.toFixed(2)}) × ${factor.toFixed(3)} = ${rem.toFixed(2)} R`
+          };
+        } else {
+          const rem = eA - eB;
+          return {
+            winner: rem <= 1e-9 ? 0 : winnerIdx,
+            remEnergy: rem,
+            rule: '原力接触 (他属勝)',
+            detail: `${eA.toFixed(2)} - ${eB.toFixed(2)} = ${rem.toFixed(2)} R`
+          };
+        }
+      }
+
+      // Rule (1): Normal contact
+      const rem = eA - eB;
+      return {
+        winner: rem <= 1e-9 ? 0 : winnerIdx,
+        remEnergy: rem,
+        rule: '通常接触',
+        detail: `${eA.toFixed(2)} - ${eB.toFixed(2)} = ${rem.toFixed(2)} R`
+      };
+    }
+
+    // =========================================================================
+    // Selector Parser, Counter-Arcane Cost & Incantation Parser
+    // =========================================================================
+    function inDegreeBand(ain, degId) {
+      if (degId === 'half') return ain <= 1.25;
+      if (degId === '1')    return ain > 1.25 && ain <= 3.25;
+      if (degId === '2')    return ain > 3.25 && ain <= 5.25;
+      if (degId === '3')    return ain > 5.25 && ain <= 7.25;
+      return false;
+    }
+
+    function findAnySuffix(rawWord) {
+      const lower = rawWord.toLowerCase();
+      for (const g of [1, 2, 3, 4]) {
+        const hit = getSuffixesForGroup(g).find(s => s.word.toLowerCase() === lower);
+        if (hit) return { group: g, suffix: hit };
+      }
+      return null;
+    }
+
+    // Parse object selector tokens for Noi / Zelis / Mittis / Rutesia / de / estra / lecta / mita
+    function parseSelectorTokens(tokens) {
+      if (!tokens || tokens.length === 0) return { ok: false, error: '目的語セレクタが空です' };
+
+      const firstLow = tokens[0].toLowerCase();
+      if (tokens.length === 1) {
+        if (firstLow === 'iste')     return { ok: true, special: 'iste', label: '直前の単一術 (iste)' };
+        if (firstLow === 'istas')    return { ok: true, special: 'istas', label: '展開中の術群 (istas)' };
+        if (firstLow === 'rethis')   return { ok: true, special: 'rethis', label: '敵術全域 (Rethis)' };
+        if (firstLow === "reth'tel") return { ok: true, special: 'rethel', label: "敵1度以下 <2.5S (Reth'tel)" };
+        if (firstLow === "reth'ent") return { ok: true, special: 'rethent', label: "敵半度未満 <1.0S (Reth'ent)" };
+        if (firstLow === 'rusenika') return { ok: true, special: 'rusenika', label: '敵攻撃一般 (Rusenika)' };
+        if (firstLow === 'idensen')  return { ok: true, special: 'idensen', label: '自防御一般 (Idensen)' };
+        if (firstLow === 'ides')     return { ok: true, special: 'ides', label: '自術全域 (Ides)' };
+      }
+
+      let idx = 0;
+      let elem = null;
+      let degId = null;
+      let exactPize = false;
+      let subDegId = null;
+      let suffixFilter = null;
+
+      const rootElem = ELEMENT_ROOT_LOOKUP.get(firstLow);
+      const prefixHit = PREFIX_LOOKUP.get(firstLow);
+      const genDeg = DEGREE_GENERAL_SELECTORS[firstLow];
+
+      if (rootElem) {
+        elem = rootElem;
+        idx++;
+      } else if (prefixHit) {
+        elem = prefixHit.elem;
+        degId = prefixHit.degId;
+        idx++;
+      } else if (genDeg) {
+        degId = genDeg;
+        idx++;
+      } else if (tokens.length === 1 && findAnySuffix(firstLow)) {
+        const sAny = findAnySuffix(firstLow);
+        return {
+          ok: true,
+          special: null,
+          elemId: null,
+          degId: null,
+          exactPize: false,
+          subDegId: null,
+          suffixFilter: sAny.suffix,
+          label: sAny.suffix.label
+        };
+      } else {
+        return { ok: false, error: `不明な目的語セレクタ "${tokens[0]}"` };
+      }
+
+      if (idx < tokens.length) {
+        const nextLow = tokens[idx].toLowerCase();
+        if (nextLow === 'pize' && degId) {
+          exactPize = true;
+          idx++;
+        } else if (SUB_DEGREES[nextLow] && nextLow !== 'none' && degId) {
+          subDegId = nextLow;
+          idx++;
+        }
+      }
+
+      if (idx < tokens.length) {
+        const sToken = tokens[idx];
+        if (elem) {
+          const sHit = findSuffixForGroup(elem.group, sToken);
+          if (!sHit) return { ok: false, error: `後句 "${sToken}" は ${elem.name} の系統に適合しません` };
+          suffixFilter = sHit;
+        } else {
+          const sAny = findAnySuffix(sToken);
+          if (!sAny) return { ok: false, error: `不明な後句 "${sToken}"` };
+          suffixFilter = sAny.suffix;
+        }
+        idx++;
+      }
+
+      if (idx < tokens.length) {
+        return { ok: false, error: `セレクタに余分な語 "${tokens.slice(idx).join(' ')}" があります` };
+      }
+
+      let labelParts = [];
+      if (elem) labelParts.push(elem.name);
+      if (degId) {
+        if (subDegId) labelParts.push(formatDegreeLabel(DEGREES[degId].ain + SUB_DEGREES[subDegId].delta) + '限定');
+        else if (exactPize) labelParts.push(DEGREES[degId].label + '厳密(pize)');
+        else labelParts.push(DEGREES[degId].label + '帯');
+      }
+      if (suffixFilter) labelParts.push(suffixFilter.label);
+
+      return {
+        ok: true,
+        special: null,
+        elemId: elem ? elem.id : null,
+        degId,
+        exactPize,
+        subDegId,
+        suffixFilter,
+        label: labelParts.join('・') || tokens.join(' ')
+      };
+    }
+
+    function getActiveSpellsForScope(casterId, scope) {
+      const all = [
+        ...state.projectiles.map(p => ({ ...p, isBarrier: false, ref: p })),
+        ...state.barriers.map(b => ({ ...b, isBarrier: true, ref: b }))
+      ];
+      if (scope === 'enemy') return all.filter(s => s.ownerId !== casterId);
+      if (scope === 'self')  return all.filter(s => s.ownerId === casterId);
+      return all;
+    }
+
+    function selectMatchingSpells(selector, casterId, scope) {
+      const pool = getActiveSpellsForScope(casterId, scope);
+      if (pool.length === 0) return [];
+
+      if (selector.special === 'iste') {
+        const sorted = [...pool].sort((a, b) => b.id - a.id);
+        return sorted.length ? [sorted[0].ref] : [];
+      }
+      if (selector.special === 'istas' || selector.special === 'rethis' || selector.special === 'ides') {
+        return pool.map(s => s.ref);
+      }
+      if (selector.special === 'rethel') {
+        return pool.filter(s => getSpellCurrentState(s.ref).ain < 2.5 - 1e-6).map(s => s.ref);
+      }
+      if (selector.special === 'rethent') {
+        return pool.filter(s => getSpellCurrentState(s.ref).ain < 1.0 - 1e-6).map(s => s.ref);
+      }
+      if (selector.special === 'rusenika') {
+        return pool.filter(s => s.ref.suffix.effect === 'attack').map(s => s.ref);
+      }
+      if (selector.special === 'idensen') {
+        return pool.filter(s => s.ref.suffix.effect === 'defense').map(s => s.ref);
+      }
+
+      return pool.filter(s => {
+        const sp = s.ref;
+        if (selector.elemId && sp.elem.id !== selector.elemId) return false;
+        if (selector.degId) {
+          const curAin = getSpellCurrentState(sp).ain;
+          if (selector.subDegId) {
+            const targetAin = Math.max(0.5, DEGREES[selector.degId].ain + SUB_DEGREES[selector.subDegId].delta);
+            if (Math.abs(curAin - targetAin) > 0.15) return false;
+          } else if (selector.exactPize) {
+            if (Math.abs(curAin - DEGREES[selector.degId].ain) > 0.15) return false;
+          } else {
+            if (!inDegreeBand(curAin, selector.degId)) return false;
+          }
+        }
+        if (selector.suffixFilter) {
+          if (sp.suffix.effect !== selector.suffixFilter.effect || sp.suffix.target !== selector.suffixFilter.target) return false;
+        }
+        return true;
+      }).map(s => s.ref);
+    }
+
+    const WATER_BYPASS_VALID = new Set([
+      'ice->earth',
+      'wind->fire',
+      'thunder->fire',
+      'thunder->earth'
+    ]);
+
+    // Elemental conversion cost multiplier & classification (応用転換法 ver 2.1)
+    function classifyConversion(fromElemId, toElemId, isEnemy, bypassMode) {
+      if (fromElemId === toElemId) {
+        return { ok: true, skip: true, mult: 0, label: '同属性(除外)' };
+      }
+      const multSide = isEnemy ? 2.0 : 1.0;
+
+      if (bypassMode === 'water') {
+        const key = `${fromElemId}->${toElemId}`;
+        if (!WATER_BYPASS_VALID.has(key)) {
+          return {
+            ok: false,
+            error: `水転置 (mia Sela) は異系列バイパス (氷→土, 風→炎, 雷→炎/土) 限定です。${ELEMENTS[fromElemId].name}→${ELEMENTS[toElemId].name} は原力転置 (mita) を使用してください。`
+          };
+        }
+        return { ok: true, skip: false, mult: (1 / 3) * multSide, label: '水転置(T/3)' };
+      }
+
+      if (bypassMode === 'force') {
+        return { ok: true, skip: false, mult: (5 / 12) * multSide, label: '原力転置mita(5T/12)' };
+      }
+
+      // Direct conversion 4 tiers
+      if (isStrongAgainst(fromElemId, toElemId) || fromElemId === 'force') {
+        return { ok: true, skip: false, mult: (1 / 6) * multSide, label: '順行・着色(T/6)' };
+      }
+      if (toElemId === 'force') {
+        return { ok: true, skip: false, mult: (1 / 4) * multSide, label: '原力脱色(T/4)' };
+      }
+      if (isStrongAgainst(toElemId, fromElemId) ||
+          (fromElemId === 'light' && toElemId === 'dark') ||
+          (fromElemId === 'dark' && toElemId === 'light')) {
+        return { ok: true, skip: false, mult: 1.0 * multSide, label: '逆行・相克反転(T)' };
+      }
+      return { ok: true, skip: false, mult: (1 / 2) * multSide, label: '水平転換(T/2)' };
+    }
+
+    const COUNTER_VERBS = {
+      noi:         { type: 'negation',  verb: 'Noi',         label: '否定法 (Noi)' },
+      nete:        { type: 'negation',  verb: 'Nete',        label: '二重否定 (Nete)' },
+      renes:       { type: 'negation',  verb: 'Renes',       label: '三重否定 (Renes)' },
+      zelis:       { type: 'inversion', verb: 'Zelis',       label: '一般反転 (Zelis)', invKind: 'full', stage: 1 },
+      sezelie:     { type: 'inversion', verb: 'Sezelie',     label: '二重反転 (Sezelie)', invKind: 'full', stage: 2 },
+      elte_zelie:  { type: 'inversion', verb: 'Elte_Zelie',  label: '三重反転 (Elte_Zelie)', invKind: 'full', stage: 3 },
+      mecre_zelie: { type: 'inversion', verb: 'Mecre_Zelie', label: '四重反転・禁術 (Mecre_Zelie)', invKind: 'full', stage: 4 },
+      mittis:      { type: 'inversion', verb: 'Mittis',      label: '半反転法 (Mittis)', invKind: 'half' },
+      rutesia:     { type: 'inversion', verb: 'Rutesia',     label: 'ルテシア法 (Rutesia)', invKind: 'rutesia' }
+    };
+
+    const CONVERSION_CONJUNCTIONS = {
+      de:         { scope: 'self',  bypass: 'direct', verb: 'de' },
+      estra:      { scope: 'enemy', bypass: 'direct', verb: 'estra' },
+      lecta:      { scope: 'all',   bypass: 'direct', verb: 'lecta' },
+      mita:       { scope: 'self',  bypass: 'force',  verb: 'mita' },
+      estra_mita: { scope: 'enemy', bypass: 'force',  verb: 'estra_mita' },
+      lecta_mita: { scope: 'all',   bypass: 'force',  verb: 'lecta_mita' }
+    };
+
+    // Incantation Parser (Base Method + Sub-Degree + Negation + Inversion + Conversion)
+    function parseIncantation(rawText) {
+      const cleaned = rawText.trim().replace(/\s+/g, ' ');
+      if (!cleaned) return { status: 'empty' };
+      const parts = cleaned.split(' ');
+      const firstLow = parts[0].toLowerCase();
+
+      // 1) Check Negation / Inversion verbs at index 0
+      if (COUNTER_VERBS[firstLow]) {
+        const meta = COUNTER_VERBS[firstLow];
+        if (parts.length === 1) {
+          return {
+            status: 'need_suffix',
+            message: `${meta.label} — 目的語セレクタを入力してください (例: iste, Reth'tel, Aro)`,
+            suggestions: [
+              { text: `${meta.verb} iste`, label: `${meta.verb} iste (直前単数)` },
+              { text: `${meta.verb} Reth'tel`, label: `${meta.verb} Reth'tel (1度以下)` },
+              { text: `${meta.verb} Reth'ent`, label: `${meta.verb} Reth'ent (半度未満)` },
+              { text: `${meta.verb} Hicte`, label: `${meta.verb} Hicte (2度帯)` },
+              { text: `${meta.verb} Dilissete`, label: `${meta.verb} Dilissete (3度帯)` }
+            ]
+          };
+        }
+        const sel = parseSelectorTokens(parts.slice(1));
+        if (!sel.ok) return { status: 'error', message: sel.error };
+        return {
+          status: 'valid',
+          type: meta.type,
+          meta,
+          selector: sel,
+          canonicalText: `${meta.verb} ${parts.slice(1).join(' ')}`
+        };
+      }
+
+      // 2) Check Conversion conjunctions anywhere in tokens[1..n-2]
+      const convIdx = parts.findIndex((t, i) => i > 0 && CONVERSION_CONJUNCTIONS[t.toLowerCase()]);
+      if (convIdx !== -1) {
+        const conj = CONVERSION_CONJUNCTIONS[parts[convIdx].toLowerCase()];
+        const selTokens = parts.slice(0, convIdx);
+        const sel = parseSelectorTokens(selTokens);
+        if (!sel.ok) return { status: 'error', message: sel.error };
+
+        const rest = parts.slice(convIdx + 1);
+        if (rest.length === 0) {
+          return {
+            status: 'need_suffix',
+            message: `転換先属性の原格を入力してください (例: Aro, Sela, Iste, ta)`,
+            suggestions: ELEMENT_ORDER.map(eid => ({
+              text: `${selTokens.join(' ')} ${conj.verb} ${ELEMENTS[eid].root}`,
+              label: `${ELEMENTS[eid].root} (${ELEMENTS[eid].name})`
+            }))
+          };
+        }
+        const toElem = ELEMENT_ROOT_LOOKUP.get(rest[0].toLowerCase());
+        if (!toElem) {
+          return { status: 'error', message: `転換先の属性原格 "${rest[0]}" が不明です (Aro/Iste/Elen/Olti/Sela/Volgo/Frei/Uras/Tanti/ta)` };
+        }
+
+        let bypassMode = conj.bypass;
+        if (rest.length === 2 && rest[1].toLowerCase() === 'mita') {
+          if (conj.bypass !== 'direct') return { status: 'error', message: `"mita" が重複しています` };
+          bypassMode = 'force';
+        } else if (rest.length === 3 && rest[1].toLowerCase() === 'mia' && rest[2].toLowerCase() === 'sela') {
+          if (conj.bypass !== 'direct') return { status: 'error', message: `"mita" と "mia Sela" は併用できません` };
+          bypassMode = 'water';
+        } else if (rest.length > 1) {
+          return { status: 'error', message: `転換構文の末尾が不正です: "${rest.slice(1).join(' ')}"` };
+        }
+
+        return {
+          status: 'valid',
+          type: 'conversion',
+          scope: conj.scope,
+          bypassMode,
+          conjVerb: conj.verb,
+          toElem,
+          selector: sel,
+          canonicalText: cleaned
+        };
+      }
+
+      // 3) Standard Base Method (+ optional Sub-Degree modifier)
+      const prefixMatch = PREFIX_LOOKUP.get(firstLow);
+      if (!prefixMatch) {
+        const partial = Array.from(PREFIX_LOOKUP.values())
+          .filter(v => v.canonicalWord.toLowerCase().startsWith(firstLow))
+          .slice(0, 6);
+        return {
+          status: 'unknown_prefix',
+          message: `未知の前句または対抗術辞 "${parts[0]}" です`,
+          suggestions: partial.map(p => ({ text: p.canonicalWord + ' ', label: `${p.canonicalWord} (${p.elem.name}${DEGREES[p.degId].label})` }))
+        };
+      }
+
+      const { elem, degId, canonicalWord } = prefixMatch;
+      const validSuffixes = getSuffixesForGroup(elem.group);
+
+      if (parts.length === 1) {
+        return {
+          status: 'need_suffix',
+          elem,
+          degId,
+          canonicalPrefix: canonicalWord,
+          message: `${elem.name}・${DEGREES[degId].label} (${GROUP_NAMES[elem.group]}) — 細度詞または後句を入力してください`,
+          suggestions: [
+            ...validSuffixes.slice(0, 4).map(s => ({ text: `${canonicalWord} ${s.word}`, label: `${s.word} (${s.label})` })),
+            { text: `${canonicalWord} ozete `, label: 'ozete (-0.5S)' },
+            { text: `${canonicalWord} miles `, label: 'miles (+0.5S)' },
+            { text: `${canonicalWord} istia `, label: 'istia (+1.0S)' }
+          ]
+        };
+      }
+
+      let subDegId = 'none';
+      let suffixIdx = 1;
+      const secondLow = parts[1].toLowerCase();
+      if (SUB_DEGREES[secondLow] && secondLow !== 'none') {
+        subDegId = secondLow;
+        suffixIdx = 2;
+        if (parts.length === 2) {
+          return {
+            status: 'need_suffix',
+            elem,
+            degId,
+            subDegId,
+            canonicalPrefix: `${canonicalWord} ${SUB_DEGREES[subDegId].word}`,
+            message: `${elem.name}・${formatDegreeLabel(DEGREES[degId].ain + SUB_DEGREES[subDegId].delta)} — 後句を入力してください`,
+            suggestions: validSuffixes.slice(0, 6).map(s => ({
+              text: `${canonicalWord} ${SUB_DEGREES[subDegId].word} ${s.word}`,
+              label: `${s.word} (${s.label})`
+            }))
+          };
+        }
+      }
+
+      if (parts.length > suffixIdx + 1) {
+        return {
+          status: 'error',
+          message: `基底法・細度法の語数超過です: "${parts.slice(suffixIdx + 1).join(' ')}"`
+        };
+      }
+
+      const sRaw = parts[suffixIdx];
+      const suffixMatch = findSuffixForGroup(elem.group, sRaw);
+      if (!suffixMatch) {
+        const partialSuffixes = validSuffixes.filter(s => s.word.toLowerCase().startsWith(sRaw.toLowerCase()));
+        let otherGroupMsg = '';
+        for (const g of [1, 2, 3, 4]) {
+          if (g !== elem.group && findSuffixForGroup(g, sRaw)) {
+            otherGroupMsg = `（※"${sRaw}" は ${GROUP_NAMES[g]} の語彙であり、${elem.name}には接続不可）`;
+            break;
+          }
+        }
+        const prefixStr = subDegId !== 'none' ? `${canonicalWord} ${SUB_DEGREES[subDegId].word}` : canonicalWord;
+        return {
+          status: 'invalid_suffix',
+          elem,
+          degId,
+          message: `後句 "${sRaw}" は ${elem.name} (${GROUP_NAMES[elem.group]}) に適合しません${otherGroupMsg}`,
+          suggestions: (partialSuffixes.length ? partialSuffixes : validSuffixes.slice(0, 6)).map(s => ({
+            text: `${prefixStr} ${s.word}`,
+            label: `${s.word} (${s.label})`
+          }))
+        };
+      }
+
+      const metrics = computeSpellMetrics(elem, degId, suffixMatch, subDegId);
+      const canonicalText = subDegId !== 'none'
+        ? `${canonicalWord} ${SUB_DEGREES[subDegId].word} ${suffixMatch.word}`
+        : `${canonicalWord} ${suffixMatch.word}`;
+      return {
+        status: 'valid',
+        type: 'base',
+        elem,
+        degId,
+        subDegId,
+        suffix: suffixMatch,
+        canonicalText,
+        metrics
+      };
+    }
+
+    // =========================================================================
+    // 2. Simulation State & Combat Loop
+    // =========================================================================
+    const state = {
+      running: true,
+      paused: false,
+      winner: null,
+      time: 0,
+      speed: 0.5,
+      battleMode: 'cpu',
+      aiStrategy: 'balanced',
+      defenseMode: 'counter',
+      activeCaster: 1, // 1 or 2 for typing/button console
+      nextSpellId: 1,
+      fighters: {
+        1: { id: 1, name: '術師 A', hp: 100, maxHp: 100, mp: 100, maxMp: 100, cooldown: 0, casts: 0, x: 0 },
+        2: { id: 2, name: '術師 B', hp: 100, maxHp: 100, mp: 100, maxMp: 100, cooldown: 0, casts: 0, x: 100 }
+      },
+      projectiles: [],
+      barriers: [],
+      effects: [], // visual ripples & floating text
+      chantFlashes: [], // brief cast text cut-in banner
+      aiTimer: 1.4,
+      uiSelection: { elemId: 'fire', degId: '1', subDegId: 'none', quickEffectId: 'attack_enemy' },
+      counterSelection: {
+        method: 'Noi',
+        selector: 'iste',
+        toElemId: 'water',
+        granularity: 'lv2',
+        builder: { elemId: 'all', degId: 'all', precision: 'band', roleId: 'all' }
+      }
+    };
+
+    const canvas = document.getElementById('battleCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resetSimulation() {
+      const hpVal = Math.max(10, parseFloat(document.getElementById('initHp').value) || 100);
+      const mpVal = Math.max(10, parseFloat(document.getElementById('initMp').value) || 100);
+
+      state.running = true;
+      state.paused = false;
+      state.winner = null;
+      state.time = 0;
+      state.nextSpellId = 1;
+      state.projectiles = [];
+      state.barriers = [];
+      state.effects = [];
+      state.chantFlashes = [];
+      state.aiTimer = 1.2;
+
+      state.fighters[1] = { id: 1, name: '術師 A (P1)', hp: hpVal, maxHp: hpVal, mp: mpVal, maxMp: mpVal, cooldown: 0, casts: 0, x: 0 };
+      state.fighters[2] = { id: 2, name: state.battleMode === 'cpu' ? '術師 B (CPU)' : '術師 B (P2)', hp: hpVal, maxHp: hpVal, mp: mpVal, maxMp: mpVal, cooldown: 0, casts: 0, x: 100 };
+
+      document.getElementById('pauseBtn').textContent = '一時停止';
+      const logEl = document.getElementById('tab-logs');
+      logEl.innerHTML = '';
+      addLog('system', `戦闘開始 — 初期体力: ${hpVal.toFixed(1)} T / 所有魔力: ${mpVal.toFixed(1)} Ar / 到達時間: 10.0s / CT: 1.0s`);
+      updateUI();
+    }
+
+    function addLog(type, mainHtml, subHtml = '') {
+      const logEl = document.getElementById('tab-logs');
+      const div = document.createElement('div');
+      div.className = `log-entry ${type}`;
+      div.innerHTML = `
+        <div class="log-top">
+          <span>t = ${state.time.toFixed(2)}s</span>
+          <span>${type === 'cast-p1' ? 'P1 詠唱' : type === 'cast-p2' ? 'P2 詠唱' : type === 'collision' ? '相殺判定' : type === 'hit' ? '直撃/着弾' : 'システム'}</span>
+        </div>
+        <div>${mainHtml}</div>
+        ${subHtml ? `<div class="log-formula">${subHtml}</div>` : ''}
+      `;
+      logEl.prepend(div);
+      while (logEl.children.length > 120) {
+        logEl.removeChild(logEl.lastChild);
+      }
+    }
+
+    function addVisualEffect(xPct, color, text, subText = '') {
+      state.effects.push({
+        xPct,
+        color,
+        text,
+        subText,
+        age: 0,
+        duration: 1.5
+      });
+    }
+
+    function addChantFlash(casterId, canonicalText, subLabel, color) {
+      // Keep only the latest flash per caster so rapid casts never overlap messily
+      state.chantFlashes = state.chantFlashes.filter(cf => cf.casterId !== casterId);
+      state.chantFlashes.push({
+        casterId,
+        canonicalText,
+        subLabel,
+        color,
+        age: 0,
+        duration: 1.4
+      });
+    }
+
+    function getNearestEnemySpell(casterId) {
+      const myX = casterId === 1 ? 0 : 100;
+      const proj = state.projectiles
+        .filter(p => p.ownerId !== casterId && p.alive !== false)
+        .sort((a, b) => Math.abs(a.x - myX) - Math.abs(b.x - myX));
+      if (proj.length > 0) return proj[0];
+
+      const bars = state.barriers
+        .filter(b => b.ownerId !== casterId && b.remainingTime > 0)
+        .sort((a, b) => Math.abs(a.x - myX) - Math.abs(b.x - myX));
+      return bars.length > 0 ? bars[0] : null;
+    }
+
+    function calcSingleCounterCost(sp, method) {
+      const cur = getSpellCurrentState(sp);
+      if (method === 'Rutesia') {
+        if (['thunder', 'light', 'dark', 'force'].includes(sp.elem.id)) {
+          return { ok: false, reason: `ルテシア法は ${sp.elem.name} 属性には使用不可です（Mittis / Noi を使用）` };
+        }
+        return { ok: true, cost: (41 / 36) * cur.baseCost, cur };
+      }
+      if (method === 'Mittis') {
+        return { ok: true, cost: 1.5 * cur.baseCost, cur };
+      }
+      return { ok: true, cost: (1 + cur.ain / 6.0) * cur.baseCost, cur };
+    }
+
+    function castNearestCounter(casterId, method) {
+      if (!state.running || state.winner !== null) {
+        return { ok: false, reason: '試合終了済みです。リセットして再開してください。' };
+      }
+      const fighter = state.fighters[casterId];
+      if (fighter.cooldown > 0) {
+        return { ok: false, reason: `クールタイム中 (残り ${fighter.cooldown.toFixed(2)}s)` };
+      }
+      const target = getNearestEnemySpell(casterId);
+      if (!target) {
+        return { ok: false, reason: '戦場上に対処可能な敵術がありません' };
+      }
+
+      const calc = calcSingleCounterCost(target, method);
+      if (!calc.ok) {
+        return { ok: false, reason: calc.reason };
+      }
+      if (fighter.mp < calc.cost - 1e-6) {
+        return { ok: false, reason: `魔力不足 (必要 ${calc.cost.toFixed(2)} Ar > 残存 ${fighter.mp.toFixed(2)} Ar)` };
+      }
+
+      fighter.mp = Math.max(0, fighter.mp - calc.cost);
+      fighter.cooldown = CONSTANTS.COOLDOWN;
+      fighter.casts += 1;
+
+      const canonicalText = `${method} ${target.canonicalText}`;
+      document.getElementById('incantationInput').value = canonicalText;
+
+      target.alive = false;
+      target.remainingTime = 0;
+      state.projectiles = state.projectiles.filter(p => p.id !== target.id);
+      state.barriers = state.barriers.filter(b => b.id !== target.id);
+
+      const tag = method === 'Rutesia' ? 'ルテシア相殺!' : (method === 'Mittis' ? '半反転消滅!' : '否定霧散!');
+      const subLabel = method === 'Rutesia' ? 'ルテシア法 (最近接)' : (method === 'Mittis' ? '半反転法 (最近接)' : '否定法 (最近接)');
+      addVisualEffect(target.x, '#a855f7', tag, `${target.elem.name}${formatDegreeLabel(calc.cur.ain)}`);
+      addChantFlash(casterId, canonicalText, subLabel, '#c084fc');
+
+      const logType = casterId === 1 ? 'cast-p1' : 'cast-p2';
+      addLog(
+        logType,
+        `<strong>${fighter.name}</strong>: <code>${canonicalText}</code> [最近接迎撃] 発動 → ${target.canonicalText} を消滅`,
+        `消費コスト: ${calc.cost.toFixed(2)} Ar / 対象位置: x=${target.x.toFixed(1)}%`
+      );
+      updateUI();
+      renderNearestCounterButtons();
+      updateIncantationPreview();
+      return { ok: true };
+    }
+
+    // Evaluate counter-arcane spell targets and cost without mutating state
+    function evaluateCounterSpell(parsed, casterId) {
+      let scope = 'enemy';
+      if (parsed.type === 'negation' && (parsed.selector.special === 'ides' || parsed.selector.special === 'idensen')) scope = 'self';
+      if (parsed.type === 'conversion') scope = parsed.scope;
+
+      let targets = selectMatchingSpells(parsed.selector, casterId, scope);
+      if (parsed.type === 'negation' && targets.length === 0 && parsed.selector.special !== 'iste' && !parsed.selector.special?.startsWith('reth')) {
+        // Allow self-negation when targeting own deployed spell by name/attribute
+        const selfTargets = selectMatchingSpells(parsed.selector, casterId, 'self');
+        if (selfTargets.length > 0) targets = selfTargets;
+      }
+
+      if (targets.length === 0) {
+        return { ok: false, reason: `捕捉対象なし (${parsed.selector.label})`, targets: [], totalCost: 0, details: [] };
+      }
+
+      let totalCost = 0;
+      const details = [];
+
+      for (const sp of targets) {
+        const cur = getSpellCurrentState(sp);
+        const isSelf = sp.ownerId === casterId;
+
+        if (parsed.type === 'negation') {
+          const mult = isSelf ? 0.50 : (1 + cur.ain / 6.0);
+          const c = mult * cur.baseCost;
+          totalCost += c;
+          details.push({ spell: sp, cost: c, cur, note: isSelf ? '自己否定(0.50T)' : `否定(×${mult.toFixed(2)})` });
+        } else if (parsed.type === 'inversion') {
+          const kind = parsed.meta.invKind;
+          if (kind === 'half') {
+            const c = 1.5 * cur.baseCost;
+            totalCost += c;
+            details.push({ spell: sp, cost: c, cur, note: '半反転(1.50T)' });
+          } else if (kind === 'rutesia') {
+            if (['thunder', 'light', 'dark', 'force'].includes(sp.elem.id)) {
+              return { ok: false, reason: `ルテシア法 (Rutesia) は ${sp.elem.name} 属性には適用不可です（Mittis / Noi を使用）`, targets, totalCost: 0, details: [] };
+            }
+            const c = (41 / 36) * cur.baseCost;
+            totalCost += c;
+            details.push({ spell: sp, cost: c, cur, note: 'ルテシア法(41T/36)' });
+          } else {
+            // Full inversion (Zelis / Sezelie / Elte_Zelie / Mecre_Zelie)
+            let c;
+            if (sp.inversionCount === 0) {
+              c = 3.0 * cur.baseCost;
+            } else {
+              const mult = (casterId === sp.originalOwnerId) ? 1.5 : 3.0;
+              c = mult * sp.lastInversionCost;
+            }
+            totalCost += c;
+            details.push({ spell: sp, cost: c, cur, note: `完全奪取反転(第${sp.inversionCount + 1}重)` });
+          }
+        } else if (parsed.type === 'conversion') {
+          const cls = classifyConversion(sp.elem.id, parsed.toElem.id, !isSelf, parsed.bypassMode);
+          if (!cls.ok) {
+            return { ok: false, reason: cls.error, targets, totalCost: 0, details: [] };
+          }
+          if (cls.skip) continue;
+          const c = cls.mult * cur.baseCost;
+          totalCost += c;
+          details.push({ spell: sp, cost: c, cur, note: `${cls.label}→${parsed.toElem.name}` });
+        }
+      }
+
+      if (details.length === 0) {
+        return { ok: false, reason: `対象はすでに ${parsed.toElem?.name || ''} 属性です（コスト0）`, targets: [], totalCost: 0, details: [] };
+      }
+
+      return { ok: true, targets, totalCost, details };
+    }
+
+    function executeCounterSpell(casterId, parsed) {
+      const fighter = state.fighters[casterId];
+      const evalRes = evaluateCounterSpell(parsed, casterId);
+      if (!evalRes.ok) {
+        return { ok: false, reason: evalRes.reason };
+      }
+      if (fighter.mp < evalRes.totalCost - 1e-6) {
+        return { ok: false, reason: `魔力不足 (必要 ${evalRes.totalCost.toFixed(2)} Ar > 残存 ${fighter.mp.toFixed(2)} Ar)` };
+      }
+
+      fighter.mp = Math.max(0, fighter.mp - evalRes.totalCost);
+      fighter.cooldown = CONSTANTS.COOLDOWN;
+      fighter.casts += 1;
+
+      const isP1 = casterId === 1;
+      const logType = isP1 ? 'cast-p1' : 'cast-p2';
+      const summaryItems = [];
+
+      for (const item of evalRes.details) {
+        const sp = item.spell;
+        if (parsed.type === 'negation' || (parsed.type === 'inversion' && parsed.meta.invKind !== 'full')) {
+          // Dissolve / annihilate spell
+          sp.alive = false;
+          sp.remainingTime = 0; // for barrier
+          state.projectiles = state.projectiles.filter(p => p.id !== sp.id);
+          state.barriers = state.barriers.filter(b => b.id !== sp.id);
+          const tag = parsed.type === 'negation' ? '否定霧散!' : (parsed.meta.invKind === 'rutesia' ? 'ルテシア相殺!' : '半反転消滅!');
+          addVisualEffect(sp.x, '#a855f7', tag, `${sp.elem.name}${formatDegreeLabel(item.cur.ain)}`);
+          summaryItems.push(`${sp.canonicalText}(${item.cost.toFixed(2)}Ar)`);
+        } else if (parsed.type === 'inversion' && parsed.meta.invKind === 'full') {
+          // Full ownership & vector inversion
+          sp.ownerId = casterId;
+          sp.inversionCount += 1;
+          sp.lastInversionCost = item.cost;
+          if (sp.dir !== undefined) {
+            sp.dir *= -1;
+            sp.prevX = sp.x;
+          }
+          if (sp.role) {
+            // Barrier ownership flip
+            sp.hitSpellIds = new Set();
+            if (sp.role === 'ally_defend') sp.role = 'enemy_disrupt';
+            else if (sp.role === 'enemy_disrupt') sp.role = 'ally_defend';
+          }
+          addVisualEffect(sp.x, '#f59e0b', `所有権反転!`, `第${sp.inversionCount}重`);
+          summaryItems.push(`${sp.canonicalText}(${item.cost.toFixed(2)}Ar)`);
+        } else if (parsed.type === 'conversion') {
+          const oldName = sp.elem.name;
+          const newElem = parsed.toElem;
+          sp.elem = newElem;
+          // Update suffix & canonicalText to match new element's group
+          const newSuffix = getCanonicalSuffix(newElem.group, sp.suffix.effect, sp.suffix.target) || sp.suffix;
+          sp.suffix = newSuffix;
+          const newPrefix = newElem.prefix[sp.degId] || newElem.root;
+          const subWord = (sp.subDegId && sp.subDegId !== 'none') ? ` ${SUB_DEGREES[sp.subDegId].word}` : '';
+          sp.canonicalText = `${newPrefix}${subWord} ${newSuffix.word}`;
+          addVisualEffect(sp.x, newElem.color, `属性転換!`, `${oldName}→${newElem.name}`);
+          summaryItems.push(`${oldName}→${newElem.name}(${item.cost.toFixed(2)}Ar)`);
+        }
+      }
+
+      const flashLabel = parsed.type === 'conversion'
+        ? `属性転換 (${parsed.conjVerb} → ${parsed.toElem.name})`
+        : parsed.meta.label;
+      const flashColor = parsed.type === 'conversion' ? parsed.toElem.color : '#c084fc';
+      addChantFlash(casterId, parsed.canonicalText, flashLabel, flashColor);
+
+      addLog(
+        logType,
+        `<strong>${fighter.name}</strong>: <code>${parsed.canonicalText}</code> 発動 → ${summaryItems.join(', ')}`,
+        `合計消費コスト: ${evalRes.totalCost.toFixed(2)} Ar / 対象: ${evalRes.details.length}件`
+      );
+      updateUI();
+      return { ok: true };
+    }
+
+    function castSpell(casterId, parsedSpell) {
+      if (!state.running || state.winner !== null) {
+        return { ok: false, reason: '試合終了済みです。リセットして再開してください。' };
+      }
+      if (!parsedSpell || parsedSpell.status !== 'valid') {
+        return { ok: false, reason: parsedSpell?.message || '有効な詠唱文ではありません。' };
+      }
+
+      const fighter = state.fighters[casterId];
+      if (fighter.cooldown > 0) {
+        return { ok: false, reason: `クールタイム中 (残り ${fighter.cooldown.toFixed(2)}s)` };
+      }
+
+      if (parsedSpell.type && parsedSpell.type !== 'base') {
+        return executeCounterSpell(casterId, parsedSpell);
+      }
+
+      const { elem, degId, subDegId = 'none', suffix, canonicalText, metrics } = parsedSpell;
+      if (fighter.mp < metrics.cost - 1e-6) {
+        return { ok: false, reason: `魔力不足 (必要 ${metrics.cost.toFixed(2)} Ar > 残存 ${fighter.mp.toFixed(2)} Ar)` };
+      }
+
+      // Consume MP and apply cooldown
+      fighter.mp = Math.max(0, fighter.mp - metrics.cost);
+      fighter.cooldown = CONSTANTS.COOLDOWN;
+      fighter.casts += 1;
+
+      const spellId = state.nextSpellId++;
+      const isP1 = casterId === 1;
+      const logType = isP1 ? 'cast-p1' : 'cast-p2';
+      const degDisplay = formatDegreeLabel(metrics.ain);
+
+      // Determine deployment based on effect & target
+      if (suffix.effect === 'barrier') {
+        let bx = 50;
+        let role = 'field';
+        if (suffix.target === 'self' || suffix.target === 'allies') {
+          bx = isP1 ? 6 : 94;
+          role = 'ally_defend';
+        } else if (suffix.target === 'enemy' || suffix.target === 'enemies') {
+          bx = isP1 ? 94 : 6;
+          role = 'enemy_disrupt';
+        } else {
+          bx = 50;
+          role = 'field';
+        }
+        state.barriers.push({
+          id: spellId,
+          ownerId: casterId,
+          originalOwnerId: casterId,
+          inversionCount: 0,
+          lastInversionCost: 0,
+          elem,
+          degId,
+          subDegId,
+          ain: metrics.ain,
+          f: metrics.f,
+          baseCost: metrics.cost,
+          suffix,
+          canonicalText,
+          x: bx,
+          energy: metrics.energy,
+          initialEnergy: metrics.energy,
+          remainingTime: CONSTANTS.BARRIER_DURATION,
+          maxTime: CONSTANTS.BARRIER_DURATION,
+          role,
+          hitSpellIds: new Set()
+        });
+        addLog(
+          logType,
+          `<strong>${fighter.name}</strong>: <code>${canonicalText}</code> [${elem.name}${degDisplay}・${suffix.label}] を展開 (x=${bx}%)`,
+          `C=${metrics.cost.toFixed(2)} Ar / 障壁E=${metrics.energy.toFixed(2)} R / 持続${CONSTANTS.BARRIER_DURATION.toFixed(0)}s`
+        );
+        addVisualEffect(bx, elem.color, `結界展開`, `${elem.name}${degDisplay}`);
+        addChantFlash(casterId, canonicalText, `${elem.name}${degDisplay}・${suffix.label}`, elem.color);
+        updateUI();
+        return { ok: true };
+      }
+
+      // Attack or Defense projectile
+      if (suffix.effect === 'attack' && (suffix.target === 'self' || suffix.target === 'allies')) {
+        addChantFlash(casterId, canonicalText, `${elem.name}${degDisplay}・${suffix.label}`, elem.color);
+        applyDirectDamage(casterId, metrics.energy, canonicalText, elem, degId, '自傷術式', metrics.ain);
+        updateUI();
+        return { ok: true };
+      }
+
+      if (suffix.effect === 'defense' && state.defenseMode === 'shield') {
+        const sx = isP1 ? 8 : 92;
+        state.projectiles.push({
+          id: spellId,
+          ownerId: casterId,
+          originalOwnerId: casterId,
+          inversionCount: 0,
+          lastInversionCost: 0,
+          elem,
+          degId,
+          subDegId,
+          ain: metrics.ain,
+          f: metrics.f,
+          baseCost: metrics.cost,
+          suffix,
+          canonicalText,
+          kind: 'shield',
+          x: sx,
+          prevX: sx,
+          dir: isP1 ? 1 : -1,
+          speed: 0,
+          energy: metrics.energy,
+          initialEnergy: metrics.energy,
+          ttl: 5.0
+        });
+        addLog(
+          logType,
+          `<strong>${fighter.name}</strong>: <code>${canonicalText}</code> [${elem.name}${degDisplay}・定置盾] を展開 (x=${sx}%)`,
+          `C=${metrics.cost.toFixed(2)} Ar / E=${metrics.energy.toFixed(2)} R`
+        );
+        addChantFlash(casterId, canonicalText, `${elem.name}${degDisplay}・定置盾`, elem.color);
+        updateUI();
+        return { ok: true };
+      }
+
+      const startX = isP1 ? 0 : 100;
+      const dir = isP1 ? 1 : -1;
+      const isDefense = suffix.effect === 'defense';
+
+      state.projectiles.push({
+        id: spellId,
+        ownerId: casterId,
+        originalOwnerId: casterId,
+        inversionCount: 0,
+        lastInversionCost: 0,
+        elem,
+        degId,
+        subDegId,
+        ain: metrics.ain,
+        f: metrics.f,
+        baseCost: metrics.cost,
+        suffix,
+        canonicalText,
+        kind: isDefense ? 'defense_wave' : 'attack',
+        x: startX,
+        prevX: startX,
+        dir,
+        speed: CONSTANTS.SPEED,
+        energy: metrics.energy,
+        initialEnergy: metrics.energy,
+        ttl: 20.0
+      });
+
+      addLog(
+        logType,
+        `<strong>${fighter.name}</strong>: <code>${canonicalText}</code> [${elem.name}${degDisplay}・${suffix.label}] 発動`,
+        `A_in=${metrics.ain.toFixed(1)}S → A_out=${metrics.aout.toFixed(3)}S / C=${metrics.cost.toFixed(2)} Ar / E=${metrics.energy.toFixed(2)} R / D=${metrics.damage.toFixed(2)} T`
+      );
+      addChantFlash(casterId, canonicalText, `${elem.name}${degDisplay}・${suffix.label}`, elem.color);
+      updateUI();
+      return { ok: true };
+    }
+
+    function applyDirectDamage(targetId, energy, canonicalText, elem, degId, tagLabel = '着弾', ain = null) {
+      const target = state.fighters[targetId];
+      const dmg = energyToDamage(energy);
+      const degLabel = ain ? formatDegreeLabel(ain) : DEGREES[degId].label;
+      target.hp = Math.max(0, target.hp - dmg);
+      addLog(
+        'hit',
+        `<strong>${target.name}</strong> に <code>${canonicalText}</code> [${elem.name}${degLabel}] が${tagLabel}！ <strong>-${dmg.toFixed(2)} T</strong> (残HP ${target.hp.toFixed(2)} T)`,
+        `到達E=${energy.toFixed(2)} R → A_out=${Math.sqrt(2 * energy / CONSTANTS.H).toFixed(3)} S → D=${dmg.toFixed(2)} T`
+      );
+      addVisualEffect(target.x, '#ef4444', `-${dmg.toFixed(1)} T`, `${elem.name}${degLabel}`);
+
+      if (target.hp <= 0 && state.winner === null) {
+        state.winner = targetId === 1 ? 2 : 1;
+        state.running = false;
+        const winName = state.fighters[state.winner].name;
+        addLog('system', `<strong>決着！ ${winName} の勝利！</strong> (経過時間 ${state.time.toFixed(2)}s)`);
+      }
+    }
+
+    // Step simulation by dt seconds
+    function stepSimulation(dt) {
+      if (!state.running || state.paused || state.winner !== null) return;
+
+      state.time += dt;
+
+      // Update fighter cooldowns
+      for (const id of [1, 2]) {
+        if (state.fighters[id].cooldown > 0) {
+          state.fighters[id].cooldown = Math.max(0, state.fighters[id].cooldown - dt);
+        }
+      }
+
+      // CPU AI decision
+      if (state.battleMode === 'cpu' && state.aiStrategy !== 'dummy') {
+        updateCPU(dt);
+      }
+
+      // Update barriers TTL
+      for (const b of state.barriers) {
+        b.remainingTime -= dt;
+      }
+      state.barriers = state.barriers.filter(b => b.remainingTime > 0);
+
+      // Update projectiles position
+      for (const p of state.projectiles) {
+        p.prevX = p.x;
+        p.x += p.dir * p.speed * dt;
+        p.ttl -= dt;
+        p.alive = p.ttl > 0;
+      }
+
+      // Check Barrier intersections (barriers are fixed at b.x, do not die when penetrated)
+      for (const b of state.barriers) {
+        for (const p of state.projectiles) {
+          if (!p.alive || p.ownerId === b.ownerId) continue;
+          if (b.hitSpellIds.has(p.id)) continue;
+
+          const crossed = p.dir > 0
+            ? (p.prevX <= b.x && p.x >= b.x)
+            : (p.prevX >= b.x && p.x <= b.x);
+
+          if (crossed) {
+            b.hitSpellIds.add(p.id);
+            const res = resolveCollision(p, b);
+            if (res.winner === 1) {
+              // Projectile broke through barrier
+              p.energy = res.remEnergy;
+              const remDmg = energyToDamage(p.energy);
+              addLog(
+                'collision',
+                `<strong>結界減算貫通</strong> [${res.rule}]: <code>${p.canonicalText}</code> が結界 <code>${b.canonicalText}</code> を突破 (残E=${p.energy.toFixed(2)} R / 貫通D=${remDmg.toFixed(2)} T)`,
+                res.detail
+              );
+              addVisualEffect(b.x, '#fbbf24', `結界貫通`, `残${p.energy.toFixed(2)}R`);
+            } else {
+              // Barrier completely neutralized projectile (barrier persists!)
+              p.alive = false;
+              addLog(
+                'collision',
+                `<strong>結界完全遮断</strong> [${res.rule}]: 結界 <code>${b.canonicalText}</code> が <code>${p.canonicalText}</code> を消滅させた`,
+                res.detail
+              );
+              addVisualEffect(b.x, b.elem.color, `結界遮断!`, res.rule);
+            }
+          }
+        }
+      }
+
+      // Check Projectile-to-Projectile collisions (P1 side vs P2 side)
+      const p1List = state.projectiles.filter(p => p.alive && p.ownerId === 1);
+      const p2List = state.projectiles.filter(p => p.alive && p.ownerId === 2);
+
+      for (const a of p1List) {
+        if (!a.alive) continue;
+        for (const b of p2List) {
+          if (!b.alive) continue;
+          // Did they cross or touch?
+          const crossed = (a.prevX <= b.prevX + 0.05) && (a.x >= b.x - 0.05);
+          if (!crossed) continue;
+
+          const colX = (a.x + b.x) / 2;
+          const res = resolveCollision(a, b);
+
+          if (res.winner === 0) {
+            a.alive = false;
+            b.alive = false;
+            addLog(
+              'collision',
+              `<strong>完全相殺</strong> [${res.rule}]: P1 <code>${a.canonicalText}</code> ✕ P2 <code>${b.canonicalText}</code> (残E=0.00 R)`,
+              res.detail
+            );
+            addVisualEffect(colX, '#fbbf24', `完全相殺!`, res.rule);
+          } else if (res.winner === 1) {
+            b.alive = false;
+            a.energy = res.remEnergy;
+            const remDmg = energyToDamage(a.energy);
+            if (a.kind === 'shield') {
+              // Stationary shield stops after intercepting? Or retains? Keep shield with reduced energy!
+              addLog(
+                'collision',
+                `<strong>盾迎撃勝利</strong> [${res.rule}]: P1 <code>${a.canonicalText}</code> が P2 <code>${b.canonicalText}</code> を迎撃 (盾残E=${a.energy.toFixed(2)} R)`,
+                res.detail
+              );
+            } else {
+              addLog(
+                'collision',
+                `<strong>相殺勝利 (P1貫通)</strong> [${res.rule}]: P1 <code>${a.canonicalText}</code> &gt; P2 <code>${b.canonicalText}</code> (残E=${a.energy.toFixed(2)} R / 見込D=${remDmg.toFixed(2)} T)`,
+                res.detail
+              );
+            }
+            addVisualEffect(colX, a.elem.color, `${res.rule}`, `P1残 ${a.energy.toFixed(2)}R`);
+          } else {
+            a.alive = false;
+            b.energy = res.remEnergy;
+            const remDmg = energyToDamage(b.energy);
+            if (b.kind === 'shield') {
+              addLog(
+                'collision',
+                `<strong>盾迎撃勝利</strong> [${res.rule}]: P2 <code>${b.canonicalText}</code> が P1 <code>${a.canonicalText}</code> を迎撃 (盾残E=${b.energy.toFixed(2)} R)`,
+                res.detail
+              );
+            } else {
+              addLog(
+                'collision',
+                `<strong>相殺勝利 (P2貫通)</strong> [${res.rule}]: P2 <code>${b.canonicalText}</code> &gt; P1 <code>${a.canonicalText}</code> (残E=${b.energy.toFixed(2)} R / 見込D=${remDmg.toFixed(2)} T)`,
+                res.detail
+              );
+            }
+            addVisualEffect(colX, b.elem.color, `${res.rule}`, `P2残 ${b.energy.toFixed(2)}R`);
+          }
+        }
+      }
+
+      // Check Arrival at target endpoints
+      for (const p of state.projectiles) {
+        if (!p.alive) continue;
+        if (p.kind === 'shield') continue;
+
+        const reachedP2 = p.ownerId === 1 && p.x >= 100;
+        const reachedP1 = p.ownerId === 2 && p.x <= 0;
+        if (reachedP2 || reachedP1) {
+          p.alive = false;
+          const targetId = p.ownerId === 1 ? 2 : 1;
+          if (p.kind === 'defense_wave' && state.defenseMode === 'pure') {
+            addLog('system', `防御術 <code>${p.canonicalText}</code> は目標へ到達し消滅しました（純防御モード: ダメージ0）`);
+            addVisualEffect(targetId === 1 ? 0 : 100, '#94a3b8', `防御消滅`, `0 T`);
+          } else {
+            const label = p.kind === 'defense_wave' ? '迎撃反撃着弾' : '直撃';
+            applyDirectDamage(targetId, p.energy, p.canonicalText, p.elem, p.degId, label);
+          }
+        }
+      }
+
+      state.projectiles = state.projectiles.filter(p => p.alive);
+
+      // Update visual effects
+      for (const ef of state.effects) ef.age += dt;
+      state.effects = state.effects.filter(ef => ef.age < ef.duration);
+    }
+
+    // CPU Tactical AI
+    function updateCPU(dt) {
+      const cpu = state.fighters[2];
+      if (cpu.cooldown > 0 || cpu.mp < 0.8) return;
+
+      state.aiTimer -= dt;
+      if (state.aiTimer > 0) return;
+
+      const incoming = state.projectiles
+        .filter(p => p.ownerId === 1 && p.kind === 'attack')
+        .sort((a, b) => b.x - a.x); // closest to P2 first
+
+      const strat = state.aiStrategy;
+      let chosen = null;
+
+      if (strat === 'rush') {
+        const atkElems = ['fire', 'thunder', 'light', 'dark'];
+        const eId = atkElems[Math.floor(Math.random() * atkElems.length)];
+        const degId = cpu.mp >= 16.5 ? '3' : (cpu.mp >= 11.0 ? '3' : (cpu.mp >= 4.7 ? '2' : '1'));
+        chosen = buildParsedSpell(eId, degId, 'attack', 'enemy');
+        state.aiTimer = 1.3 + Math.random() * 1.1;
+      } else {
+        // Balanced or Counter: react to incoming threats near x > 45%
+        const threat = incoming.find(p => p.x >= 40 && p.x <= 92);
+        if (threat && (strat === 'counter' || Math.random() < 0.85)) {
+          // Find strong counter element
+          let counterElem = ELEMENT_ORDER.find(eid => isStrongAgainst(eid, threat.elem.id));
+          if (!counterElem) {
+            counterElem = threat.elem.id === 'light' ? 'dark' : (threat.elem.id === 'dark' ? 'light' : 'water');
+          }
+          // Pick cheapest degree that defeats or absorbs threat
+          let degId = '2';
+          if (threat.energy <= 1.0) degId = 'half';
+          else if (threat.energy <= 3.9 && isStrongAgainst(counterElem, threat.elem.id)) degId = '1';
+          else if (threat.energy <= 14.8 && isStrongAgainst(counterElem, threat.elem.id)) degId = '2';
+          else if (threat.energy > 14.8) degId = '3';
+          chosen = buildParsedSpell(counterElem, degId, 'defense', 'self');
+          state.aiTimer = 1.4 + Math.random() * 0.9;
+        } else {
+          // Proactive offense
+          const pool = ['fire', 'ice', 'wind', 'earth', 'water', 'light', 'dark', 'force'];
+          const eId = pool[Math.floor(Math.random() * pool.length)];
+          let degId = '1';
+          const roll = Math.random();
+          if (cpu.mp >= 15 && roll > 0.55) degId = '3';
+          else if (cpu.mp >= 6 && roll > 0.25) degId = '2';
+          else if (cpu.mp < 2.5) degId = 'half';
+          chosen = buildParsedSpell(eId, degId, 'attack', 'enemy');
+          state.aiTimer = 2.0 + Math.random() * 1.8;
+        }
+      }
+
+      if (chosen && chosen.status === 'valid' && cpu.mp >= chosen.metrics.cost) {
+        castSpell(2, chosen);
+      } else {
+        // Fallback half-degree water defense or fire attack if low MP
+        const fallback = buildParsedSpell('water', 'half', 'defense', 'self');
+        if (cpu.mp >= fallback.metrics.cost) {
+          castSpell(2, fallback);
+        }
+        state.aiTimer = 1.5;
+      }
+    }
+
+    function buildParsedSpell(elemId, degId, effect, target) {
+      const elem = ELEMENTS[elemId];
+      const prefix = elem.prefix[degId];
+      const suffix = getCanonicalSuffix(elem.group, effect, target);
+      if (!suffix) return null;
+      return parseIncantation(`${prefix} ${suffix.word}`);
+    }
+
+    // =========================================================================
+    // 3. Canvas Renderer (60fps)
+    // =========================================================================
+    function renderArena() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const padX = 72;
+      const laneW = w - padX * 2;
+      const laneY = h * 0.56;
+
+      const xToPx = pct => padX + (pct / 100) * laneW;
+
+      // Compute currently targeted spells by the active counter-arcane input
+      const targetHighlightIds = new Set();
+      const curParsed = parseIncantation(document.getElementById('incantationInput').value);
+      if (curParsed.status === 'valid' && curParsed.type !== 'base') {
+        const evalRes = evaluateCounterSpell(curParsed, state.activeCaster);
+        if (evalRes.ok) {
+          for (const d of evalRes.details) targetHighlightIds.add(d.spell.id);
+        }
+      }
+
+      // Grid & Distance Markers
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      for (let pct = 0; pct <= 100; pct += 10) {
+        const px = xToPx(pct);
+        ctx.beginPath();
+        ctx.moveTo(px, 28);
+        ctx.lineTo(px, h - 24);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.font = '11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${pct}%`, px, h - 8);
+      }
+
+      // Center Line
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(padX, laneY);
+      ctx.lineTo(padX + laneW, laneY);
+      ctx.stroke();
+
+      // Barriers (定置結界)
+      for (const b of state.barriers) {
+        const bx = xToPx(b.x);
+        const ratio = Math.max(0, b.remainingTime / b.maxTime);
+        ctx.save();
+        ctx.strokeStyle = b.elem.color;
+        ctx.lineWidth = 4;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(bx, 34);
+        ctx.lineTo(bx, h - 30);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = b.elem.glow;
+        ctx.fillRect(bx - 5, 34, 10, h - 64);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`結界 ${b.elem.name}${formatDegreeLabel(b.ain)} (${b.energy.toFixed(1)}R)`, bx, 20);
+        ctx.fillStyle = b.elem.color;
+        ctx.fillRect(bx - 24, 24, 48 * ratio, 4);
+
+        if (targetHighlightIds.has(b.id)) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([4, 4]);
+          ctx.strokeRect(bx - 14, 32, 28, h - 60);
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('🎯TARGET', bx, h - 18);
+        }
+        ctx.restore();
+      }
+
+      // Draw Fighter Avatars at 0% and 100%
+      drawCasterNode(xToPx(0), laneY, 'P1', '#38bdf8', state.fighters[1]);
+      drawCasterNode(xToPx(100), laneY, state.battleMode === 'cpu' ? 'CPU' : 'P2', '#f43f5e', state.fighters[2]);
+
+      // Draw Projectiles
+      for (const p of state.projectiles) {
+        const px = xToPx(p.x);
+        const radius = Math.min(26, Math.max(8, 7 + Math.sqrt(p.energy) * 3.8));
+        const isDef = p.kind === 'defense_wave' || p.kind === 'shield';
+
+        ctx.save();
+        // Trail
+        if (p.speed > 0) {
+          const tailPx = px - p.dir * (radius * 2.4);
+          const grad = ctx.createLinearGradient(px, laneY, tailPx, laneY);
+          grad.addColorStop(0, p.elem.color);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = radius * 1.1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(px, laneY);
+          ctx.lineTo(tailPx, laneY);
+          ctx.stroke();
+        }
+
+        // Glow
+        ctx.shadowColor = p.elem.color;
+        ctx.shadowBlur = 16;
+
+        if (isDef) {
+          // Shield crescent / vertical arc
+          ctx.strokeStyle = p.elem.color;
+          ctx.fillStyle = p.elem.glow;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(px, laneY, radius + 3, p.dir > 0 ? -Math.PI * 0.42 : Math.PI * 0.58, p.dir > 0 ? Math.PI * 0.42 : Math.PI * 1.42);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(px, laneY, radius * 0.75, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Attack orb
+          ctx.fillStyle = p.elem.color;
+          ctx.beginPath();
+          ctx.arc(px, laneY, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(px, laneY, radius * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Projectile labels
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        const yOffset = p.ownerId === 1 ? -(radius + 22) : (radius + 24);
+        ctx.fillText(`${p.elem.name}${formatDegreeLabel(p.ain)}${isDef ? '盾' : ''} ${p.energy.toFixed(2)}R`, px, laneY + yOffset);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px monospace';
+        ctx.fillText(p.canonicalText, px, laneY + yOffset + (p.ownerId === 1 ? -12 : 12));
+
+        // Highlight ring if targeted by current counter-arcane selector
+        if (targetHighlightIds.has(p.id)) {
+          const pulse = 3 + Math.sin(performance.now() * 0.01) * 2;
+          ctx.save();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(px, laneY, radius + 7 + pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('🎯 TARGET', px, laneY + (p.ownerId === 1 ? radius + 18 : -(radius + 12)));
+          ctx.restore();
+        }
+      }
+
+      // Draw Collision / Hit Floating Effects
+      for (const ef of state.effects) {
+        const t = ef.age / ef.duration;
+        const alpha = Math.max(0, 1 - t);
+        const px = xToPx(ef.xPct);
+        const ringR = 12 + t * 44;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = ef.color;
+        ctx.lineWidth = 3 * (1 - t);
+        ctx.beginPath();
+        ctx.arc(px, laneY, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = ef.color;
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ef.text, px, laneY - 36 - t * 22);
+        if (ef.subText) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '11px monospace';
+          ctx.fillText(ef.subText, px, laneY - 21 - t * 22);
+        }
+        ctx.restore();
+      }
+
+      // Draw Brief Chant Text Flash Banners (Cast Cut-in)
+      for (const cf of state.chantFlashes) {
+        const p = cf.age / cf.duration;
+        const fadeIn = Math.min(1, p / 0.14);
+        const fadeOut = p > 0.65 ? Math.max(0, 1 - (p - 0.65) / 0.35) : 1;
+        const alpha = fadeIn * fadeOut;
+        if (alpha <= 0.01) continue;
+
+        const isP1 = cf.casterId === 1;
+        const slidePx = (1 - fadeIn) * (isP1 ? -18 : 18);
+        const cx = (isP1 ? w * 0.24 : w * 0.76) + slidePx;
+        const cy = 44;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = 'bold italic 18px "JetBrains Mono", Consolas, monospace';
+        const textW = ctx.measureText(cf.canonicalText).width;
+        const boxW = Math.max(190, textW + 34);
+        const boxH = 44;
+
+        // Banner background
+        ctx.fillStyle = 'rgba(11, 15, 25, 0.86)';
+        ctx.strokeStyle = cf.color;
+        ctx.lineWidth = 2;
+        ctx.shadowColor = cf.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.roundRect(cx - boxW / 2, cy - 18, boxW, boxH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Main incantation text
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(cf.canonicalText, cx, cy + 4);
+
+        // Sub label
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = cf.color;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(cf.subLabel, cx, cy + 20);
+        ctx.restore();
+      }
+    }
+
+    function drawCasterNode(px, py, label, color, fighter) {
+      ctx.save();
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(px, py, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, px, py);
+      ctx.textBaseline = 'alphabetic';
+
+      // HP mini text
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '11px monospace';
+      ctx.fillText(`${fighter.hp.toFixed(1)}T`, px, py + 36);
+    }
+
+    // =========================================================================
+    // 4. UI Rendering & Event Bindings
+    // =========================================================================
+    function updateUI() {
+      // Fighters
+      for (const id of [1, 2]) {
+        const f = state.fighters[id];
+        const prefix = id === 1 ? 'p1' : 'p2';
+        document.getElementById(`${prefix}HpText`).textContent = `${f.hp.toFixed(2)} / ${f.maxHp.toFixed(2)} T`;
+        document.getElementById(`${prefix}HpBar`).style.width = `${Math.max(0, Math.min(100, (f.hp / f.maxHp) * 100))}%`;
+        document.getElementById(`${prefix}MpText`).textContent = `${f.mp.toFixed(2)} / ${f.maxMp.toFixed(2)} Ar`;
+        document.getElementById(`${prefix}MpBar`).style.width = `${Math.max(0, Math.min(100, (f.mp / f.maxMp) * 100))}%`;
+        document.getElementById(`${prefix}CastCount`).textContent = `詠唱: ${f.casts}回`;
+
+        if (f.cooldown > 0) {
+          document.getElementById(`${prefix}CtText`).textContent = `${f.cooldown.toFixed(2)}s`;
+          document.getElementById(`${prefix}CtBar`).style.width = `${(f.cooldown / CONSTANTS.COOLDOWN) * 100}%`;
+        } else {
+          document.getElementById(`${prefix}CtText`).textContent = 'READY';
+          document.getElementById(`${prefix}CtBar`).style.width = '0%';
+        }
+      }
+
+      document.getElementById('clockText').textContent = `${state.time.toFixed(1)}s`;
+      const badge = document.getElementById('matchStateBadge');
+      if (state.winner !== null) {
+        badge.textContent = `${state.fighters[state.winner].name} 勝利`;
+        badge.className = 'match-state finished';
+      } else if (state.paused) {
+        badge.textContent = '一時停止中';
+        badge.className = 'match-state paused';
+      } else {
+        badge.textContent = '戦闘中';
+        badge.className = 'match-state';
+      }
+
+      document.getElementById('activeEntitiesText').textContent =
+        `飛翔術: ${state.projectiles.length} / 定置結界: ${state.barriers.length}`;
+
+      document.getElementById('p2Title').textContent = state.battleMode === 'cpu' ? '術師 B (CPU)' : '術師 B (Player 2)';
+    }
+
+    function renderQuickSelectors() {
+      const sel = state.uiSelection;
+      const currentElem = ELEMENTS[sel.elemId];
+
+      // Elements (9)
+      const elemGrid = document.getElementById('elementGrid');
+      elemGrid.innerHTML = '';
+      for (const eId of ELEMENT_ORDER) {
+        const el = ELEMENTS[eId];
+        const btn = document.createElement('button');
+        btn.className = `elem-btn ${sel.elemId === eId ? 'selected' : ''}`;
+        btn.style.setProperty('--sel-color', el.color);
+        btn.style.setProperty('--sel-glow', el.glow);
+        btn.innerHTML = `
+          <span style="color:${el.color}; font-weight:700;">${el.name}</span>
+          <span class="sub">${el.root}</span>
+          <span class="sub">F₁=${el.f1}</span>
+        `;
+        btn.onclick = () => {
+          sel.elemId = eId;
+          syncQuickSelectionToInput(false);
+        };
+        elemGrid.appendChild(btn);
+      }
+
+      // Degrees (4)
+      const degGrid = document.getElementById('degreeGrid');
+      degGrid.innerHTML = '';
+      for (const dId of DEGREE_ORDER) {
+        const deg = DEGREES[dId];
+        const word = currentElem.prefix[dId];
+        const dummySuffix = getCanonicalSuffix(currentElem.group, 'attack', 'enemy');
+        const m = computeSpellMetrics(currentElem, dId, dummySuffix, sel.subDegId);
+        const btn = document.createElement('button');
+        btn.className = `deg-btn ${sel.degId === dId ? 'active' : ''}`;
+        btn.innerHTML = `
+          <span><strong>${deg.label}</strong> (${deg.ain.toFixed(1)}S)</span>
+          <span class="word">${word}</span>
+          <span class="stats">C=${m.cost.toFixed(2)}Ar / E=${m.energy.toFixed(2)}R</span>
+        `;
+        btn.onclick = () => {
+          sel.degId = dId;
+          syncQuickSelectionToInput(document.getElementById('instantCastToggle').checked);
+        };
+        degGrid.appendChild(btn);
+      }
+
+      // Sub-Degrees (4)
+      const subGrid = document.getElementById('subDegreeGrid');
+      subGrid.innerHTML = '';
+      for (const sId of SUB_DEGREE_ORDER) {
+        const sub = SUB_DEGREES[sId];
+        const newAin = Math.max(0.5, DEGREES[sel.degId].ain + sub.delta);
+        const btn = document.createElement('button');
+        btn.className = `deg-btn ${sel.subDegId === sId ? 'active' : ''}`;
+        btn.innerHTML = `
+          <span><strong>${sub.word || '標準'}</strong> (${sub.delta >= 0 ? '+' : ''}${sub.delta.toFixed(1)}S)</span>
+          <span class="stats">→ ${formatDegreeLabel(newAin)} (${newAin.toFixed(1)}S)</span>
+        `;
+        btn.onclick = () => {
+          sel.subDegId = sId;
+          syncQuickSelectionToInput(document.getElementById('instantCastToggle').checked);
+        };
+        subGrid.appendChild(btn);
+      }
+
+      // Effects (5)
+      const effGrid = document.getElementById('effectGrid');
+      effGrid.innerHTML = '';
+      document.getElementById('suffixGroupLabel').textContent = `系統: ${GROUP_NAMES[currentElem.group]}`;
+      for (const q of QUICK_EFFECTS) {
+        const sObj = getCanonicalSuffix(currentElem.group, q.effect, q.target);
+        const btn = document.createElement('button');
+        btn.className = `eff-btn ${sel.quickEffectId === q.id ? 'active' : ''}`;
+        btn.innerHTML = `
+          <strong>${q.label}</strong>
+          <span class="word">${sObj ? sObj.word : '-'}</span>
+        `;
+        btn.onclick = () => {
+          sel.quickEffectId = q.id;
+          syncQuickSelectionToInput(document.getElementById('instantCastToggle').checked);
+        };
+        effGrid.appendChild(btn);
+      }
+    }
+
+    function syncQuickSelectionToInput(autoCast) {
+      const sel = state.uiSelection;
+      const elem = ELEMENTS[sel.elemId];
+      const qEff = QUICK_EFFECTS.find(q => q.id === sel.quickEffectId);
+      const sObj = getCanonicalSuffix(elem.group, qEff.effect, qEff.target);
+      const subWord = sel.subDegId !== 'none' ? ` ${SUB_DEGREES[sel.subDegId].word}` : '';
+      const text = `${elem.prefix[sel.degId]}${subWord} ${sObj.word}`;
+      document.getElementById('incantationInput').value = text;
+      renderQuickSelectors();
+      updateIncantationPreview();
+      if (autoCast) {
+        triggerManualCast(state.activeCaster);
+      }
+    }
+
+    const COUNTER_METHOD_BUTTONS = [
+      { id: 'Noi',        label: '否定 (Noi)',         sub: '(1+A/6)T' },
+      { id: 'Mittis',     label: '半反転 (Mittis)',    sub: '1.50T・全属' },
+      { id: 'Rutesia',    label: 'ルテシア (Rutesia)', sub: '1.14T・5属' },
+      { id: 'Zelis',      label: '一般反転 (Zelis)',   sub: '3.00T・奪取' },
+      { id: 'de',         label: '自術転換 (de)',      sub: 'T/6〜T' },
+      { id: 'estra',      label: '敵術転換 (estra)',   sub: '2×(T/6〜T)' },
+      { id: 'mita',       label: '自原力転置 (mita)',  sub: '5T/12・全属' },
+      { id: 'estra_mita', label: '敵原力転置',         sub: '5T/6・全属' }
+    ];
+
+    const COUNTER_SELECTOR_PRESETS = [
+      { id: 'iste',      label: '直前単数 (iste)' },
+      { id: "Reth'tel",  label: "1度以下 (Reth'tel)" },
+      { id: "Reth'ent",  label: "半度未満 (Reth'ent)" },
+      { id: 'Rethis',    label: '敵全域 (Rethis)' },
+      { id: 'Rusenika',  label: '敵攻撃 (Rusenika)' },
+      { id: 'Ides',      label: '自術全域 (Ides)' }
+    ];
+
+    const BUILDER_ROLES = [
+      { id: 'all',           label: '全役割',     effect: null,      target: null },
+      { id: 'attack',        label: '攻撃',       effect: 'attack',  target: 'enemy' },
+      { id: 'defense',       label: '防御',       effect: 'defense', target: 'self' },
+      { id: 'barrier_self',  label: '自結界',     effect: 'barrier', target: 'self' },
+      { id: 'barrier_enemy', label: '敵結界',     effect: 'barrier', target: 'enemy' },
+      { id: 'barrier_field', label: '場結界',     effect: 'barrier', target: 'field' }
+    ];
+
+    const DEGREE_GEN_WORD = { half: 'Iente', '1': 'Edute', '2': 'Hicte', '3': 'Dilissete' };
+
+    function getEffectiveDegreeId(ain) {
+      if (ain <= 1.25) return 'half';
+      if (ain <= 3.25) return '1';
+      if (ain <= 5.25) return '2';
+      return '3';
+    }
+
+    function extractSelectorFromSpell(sp, gran) {
+      if (gran === 'lv1') return sp.elem.root;
+      const cur = getSpellCurrentState(sp);
+      const effDegId = getEffectiveDegreeId(cur.ain);
+      const prefix = sp.elem.prefix[effDegId];
+      if (gran === 'lv2') return prefix;
+      // lv4: if unmodified & within same band, keep canonicalText; if decayed, adapt prefix
+      if (Math.abs(cur.ain - sp.ain) < 0.25) return sp.canonicalText;
+      return `${prefix} ${sp.suffix.word}`;
+    }
+
+    function buildSelectorFromBuilder() {
+      const b = state.counterSelection.builder;
+      const isSelfScope = ['de', 'mita'].includes(state.counterSelection.method);
+      const roleObj = BUILDER_ROLES.find(r => r.id === b.roleId);
+      const hasElem = b.elemId !== 'all';
+      const hasDeg = b.degId !== 'all';
+      const hasRole = b.roleId !== 'all';
+
+      // No element & no degree -> wildcard or single suffix
+      if (!hasElem && !hasDeg) {
+        if (!hasRole) return isSelfScope ? 'Ides' : 'Rethis';
+        if (b.roleId === 'attack') return 'Rusenika';
+        if (b.roleId === 'defense') return isSelfScope ? 'Idensen' : 'elis';
+        if (b.roleId === 'barrier_enemy') return 'qualen';
+        if (b.roleId === 'barrier_field') return 'froistia';
+        return 'gralis';
+      }
+
+      const tokens = [];
+      let groupForSuffix = 2;
+      if (hasElem) {
+        const el = ELEMENTS[b.elemId];
+        groupForSuffix = el.group;
+        tokens.push(hasDeg ? el.prefix[b.degId] : el.root);
+      } else {
+        tokens.push(DEGREE_GEN_WORD[b.degId]);
+      }
+
+      if (hasDeg && b.precision !== 'band') {
+        tokens.push(b.precision);
+      }
+
+      if (hasRole) {
+        const sObj = getCanonicalSuffix(groupForSuffix, roleObj.effect, roleObj.target);
+        if (sObj) tokens.push(sObj.word);
+      }
+
+      return tokens.join(' ');
+    }
+
+    function renderSelectorBuilder() {
+      const b = state.counterSelection.builder;
+
+      // Elements: all + 9
+      const eGrid = document.getElementById('builderElemGrid');
+      if (eGrid) {
+        eGrid.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.className = `mini-btn ${b.elemId === 'all' ? 'active' : ''}`;
+        allBtn.textContent = '全属';
+        allBtn.onclick = () => {
+          b.elemId = 'all';
+          state.counterSelection.selector = buildSelectorFromBuilder();
+          syncCounterSelectionToInput(false);
+        };
+        eGrid.appendChild(allBtn);
+
+        for (const eId of ELEMENT_ORDER) {
+          const el = ELEMENTS[eId];
+          const btn = document.createElement('button');
+          btn.className = `mini-btn ${b.elemId === eId ? 'active' : ''}`;
+          btn.innerHTML = `<span style="color:${el.color}">${el.name}</span>`;
+          btn.onclick = () => {
+            b.elemId = eId;
+            state.counterSelection.selector = buildSelectorFromBuilder();
+            syncCounterSelectionToInput(false);
+          };
+          eGrid.appendChild(btn);
+        }
+      }
+
+      // Degrees: all + 4
+      const dGrid = document.getElementById('builderDegGrid');
+      if (dGrid) {
+        dGrid.innerHTML = '';
+        const degItems = [{ id: 'all', label: '全度' }, ...DEGREE_ORDER.map(d => ({ id: d, label: DEGREES[d].label }))];
+        for (const d of degItems) {
+          const btn = document.createElement('button');
+          btn.className = `mini-btn ${b.degId === d.id ? 'active' : ''}`;
+          btn.textContent = d.label;
+          btn.onclick = () => {
+            b.degId = d.id;
+            state.counterSelection.selector = buildSelectorFromBuilder();
+            syncCounterSelectionToInput(false);
+          };
+          dGrid.appendChild(btn);
+        }
+      }
+
+      // Precision: band, pize, ozete, miles, istia
+      const pGrid = document.getElementById('builderPrecGrid');
+      if (pGrid) {
+        pGrid.innerHTML = '';
+        const precs = [
+          { id: 'band',  label: '二捨三入' },
+          { id: 'pize',  label: 'pize(0分)' },
+          { id: 'ozete', label: 'ozete(-1分)' },
+          { id: 'miles', label: 'miles(+1分)' },
+          { id: 'istia', label: 'istia(+2分)' }
+        ];
+        for (const p of precs) {
+          const btn = document.createElement('button');
+          btn.className = `mini-btn ${b.precision === p.id ? 'active' : ''}`;
+          btn.disabled = (b.degId === 'all');
+          btn.textContent = p.label;
+          btn.onclick = () => {
+            b.precision = p.id;
+            state.counterSelection.selector = buildSelectorFromBuilder();
+            syncCounterSelectionToInput(false);
+          };
+          pGrid.appendChild(btn);
+        }
+      }
+
+      // Roles: 6
+      const rGrid = document.getElementById('builderRoleGrid');
+      if (rGrid) {
+        rGrid.innerHTML = '';
+        for (const r of BUILDER_ROLES) {
+          const btn = document.createElement('button');
+          btn.className = `mini-btn ${b.roleId === r.id ? 'active' : ''}`;
+          btn.textContent = r.label;
+          btn.onclick = () => {
+            b.roleId = r.id;
+            state.counterSelection.selector = buildSelectorFromBuilder();
+            syncCounterSelectionToInput(false);
+          };
+          rGrid.appendChild(btn);
+        }
+      }
+
+      const previewBadge = document.getElementById('selectorSyntaxPreview');
+      if (previewBadge) previewBadge.textContent = state.counterSelection.selector;
+    }
+
+    function updateSelectorHitCounts() {
+      const sGrid = document.getElementById('counterSelectorGrid');
+      if (!sGrid) return;
+      const isSelfMethod = ['de', 'mita'].includes(state.counterSelection.method);
+      const isAllMethod = ['lecta', 'lecta_mita'].includes(state.counterSelection.method);
+
+      sGrid.querySelectorAll('.hit-badge').forEach(badge => {
+        const selId = badge.dataset.hitFor;
+        const parsedSel = parseSelectorTokens([selId]);
+        if (!parsedSel.ok) return;
+        let scope = isAllMethod ? 'all' : (isSelfMethod ? 'self' : 'enemy');
+        if (selId === 'Ides' || selId === 'Idensen') scope = 'self';
+        if (selId === 'Rethis' || selId === "Reth'tel" || selId === "Reth'ent" || selId === 'Rusenika') scope = 'enemy';
+        const hits = selectMatchingSpells(parsedSel, state.activeCaster, scope).length;
+        badge.textContent = `${hits}件`;
+        badge.className = `hit-badge ${hits > 0 ? 'has-hits' : ''}`;
+      });
+    }
+
+    function renderCounterConsole() {
+      const cSel = state.counterSelection;
+      const isConv = ['de', 'estra', 'mita', 'estra_mita'].includes(cSel.method);
+
+      const mGrid = document.getElementById('counterMethodGrid');
+      mGrid.innerHTML = '';
+      for (const m of COUNTER_METHOD_BUTTONS) {
+        const btn = document.createElement('button');
+        btn.className = `deg-btn ${cSel.method === m.id ? 'active' : ''}`;
+        btn.innerHTML = `<strong>${m.label}</strong><span class="stats">${m.sub}</span>`;
+        btn.onclick = () => {
+          cSel.method = m.id;
+          syncCounterSelectionToInput(false);
+        };
+        mGrid.appendChild(btn);
+      }
+
+      const sGrid = document.getElementById('counterSelectorGrid');
+      sGrid.innerHTML = '';
+      for (const s of COUNTER_SELECTOR_PRESETS) {
+        const btn = document.createElement('button');
+        btn.className = `eff-btn ${cSel.selector === s.id ? 'active' : ''}`;
+        btn.innerHTML = `<strong>${s.label}</strong><span class="hit-badge" data-hit-for="${s.id}">0件</span>`;
+        btn.onclick = () => {
+          cSel.selector = s.id;
+          syncCounterSelectionToInput(document.getElementById('instantCastToggle').checked);
+        };
+        sGrid.appendChild(btn);
+      }
+
+      renderSelectorBuilder();
+
+      const convSection = document.getElementById('conversionTargetSection');
+      convSection.style.display = 'flex';
+      convSection.style.opacity = isConv ? '1' : '0.55';
+      const tGrid = document.getElementById('conversionTargetGrid');
+      tGrid.innerHTML = '';
+      for (const eId of ELEMENT_ORDER) {
+        const el = ELEMENTS[eId];
+        const btn = document.createElement('button');
+        btn.className = `elem-btn ${cSel.toElemId === eId ? 'selected' : ''}`;
+        btn.style.setProperty('--sel-color', el.color);
+        btn.style.setProperty('--sel-glow', el.glow);
+        btn.innerHTML = `<span style="color:${el.color}; font-weight:700;">${el.name}</span><span class="sub">${el.root}</span>`;
+        btn.onclick = () => {
+          if (!['de', 'estra', 'mita', 'estra_mita'].includes(cSel.method)) {
+            cSel.method = 'estra';
+          }
+          cSel.toElemId = eId;
+          syncCounterSelectionToInput(document.getElementById('instantCastToggle').checked);
+        };
+        tGrid.appendChild(btn);
+      }
+      updateSelectorHitCounts();
+      renderLiveTargets(true);
+      renderNearestCounterButtons();
+    }
+
+    function renderNearestCounterButtons() {
+      const targetInfoEl = document.getElementById('nearestTargetInfo');
+      const rBtn = document.getElementById('quickNearestRutesia');
+      const mBtn = document.getElementById('quickNearestMittis');
+      const nBtn = document.getElementById('quickNearestNoi');
+      const rInfo = document.getElementById('nearestRutesiaInfo');
+      const mInfo = document.getElementById('nearestMittisInfo');
+      const nInfo = document.getElementById('nearestNoiInfo');
+      if (!targetInfoEl) return;
+
+      const casterId = state.activeCaster;
+      const fighter = state.fighters[casterId];
+      const target = getNearestEnemySpell(casterId);
+
+      if (!target) {
+        targetInfoEl.textContent = `P${casterId}基準: 敵術なし`;
+        rInfo.textContent = '対象なし';
+        mInfo.textContent = '対象なし';
+        nInfo.textContent = '対象なし';
+        rBtn.disabled = true;
+        mBtn.disabled = true;
+        nBtn.disabled = true;
+        return;
+      }
+
+      const myX = casterId === 1 ? 0 : 100;
+      const dist = Math.abs(target.x - myX);
+      const cur = getSpellCurrentState(target);
+      targetInfoEl.textContent = `P${casterId}最近接: ${target.elem.name}${formatDegreeLabel(cur.ain)} (距離 ${dist.toFixed(0)}%)`;
+
+      const rCalc = calcSingleCounterCost(target, 'Rutesia');
+      if (!rCalc.ok) {
+        rInfo.textContent = `${target.elem.name}不可`;
+        rBtn.disabled = true;
+      } else {
+        rInfo.textContent = `${rCalc.cost.toFixed(2)} Ar`;
+        rBtn.disabled = fighter.mp < rCalc.cost - 1e-6;
+      }
+
+      const mCalc = calcSingleCounterCost(target, 'Mittis');
+      mInfo.textContent = `${mCalc.cost.toFixed(2)} Ar`;
+      mBtn.disabled = fighter.mp < mCalc.cost - 1e-6;
+
+      const nCalc = calcSingleCounterCost(target, 'Noi');
+      nInfo.textContent = `${nCalc.cost.toFixed(2)} Ar`;
+      nBtn.disabled = fighter.mp < nCalc.cost - 1e-6;
+    }
+
+    function selectSpellAsCounterTarget(sp) {
+      const isSelf = sp.ownerId === state.activeCaster;
+      const m = state.counterSelection.method;
+      if (isSelf && m === 'estra') state.counterSelection.method = 'de';
+      else if (isSelf && m === 'estra_mita') state.counterSelection.method = 'mita';
+      else if (!isSelf && m === 'de') state.counterSelection.method = 'estra';
+      else if (!isSelf && m === 'mita') state.counterSelection.method = 'estra_mita';
+
+      state.counterSelection.selector = extractSelectorFromSpell(sp, state.counterSelection.granularity);
+      syncCounterSelectionToInput(false);
+    }
+
+    let lastLiveTargetsKey = '';
+    function renderLiveTargets(force = false) {
+      const box = document.getElementById('liveTargetsBox');
+      if (!box) return;
+      const all = [
+        ...state.projectiles.map(p => ({ ...p, isBarrier: false })),
+        ...state.barriers.map(b => ({ ...b, isBarrier: true }))
+      ];
+
+      // Determine currently highlighted IDs
+      const curParsed = parseIncantation(document.getElementById('incantationInput').value);
+      const hitSet = new Set();
+      if (curParsed.status === 'valid' && curParsed.type !== 'base') {
+        const evalRes = evaluateCounterSpell(curParsed, state.activeCaster);
+        if (evalRes.ok) {
+          for (const d of evalRes.details) hitSet.add(d.spell.id);
+        }
+      }
+
+      const key = all.map(s => `${s.id}:${s.canonicalText}:${s.energy.toFixed(2)}`).join('|')
+        + `#${state.counterSelection.granularity}#${Array.from(hitSet).join(',')}`;
+      if (!force && key === lastLiveTargetsKey) return;
+      lastLiveTargetsKey = key;
+
+      if (all.length === 0) {
+        box.innerHTML = '<span style="font-size:11px; color:var(--text-muted)">戦場上に展開中の術はありません</span>';
+        return;
+      }
+      box.innerHTML = '<span style="font-size:11px; color:var(--text-muted); margin-right:4px;">戦場クリック指定:</span>';
+      for (const sp of all) {
+        const btn = document.createElement('button');
+        const isHit = hitSet.has(sp.id);
+        btn.className = 'live-target-btn';
+        btn.style.borderColor = isHit ? '#fbbf24' : sp.elem.color;
+        if (isHit) btn.style.boxShadow = '0 0 8px rgba(251, 191, 36, 0.35)';
+        const side = sp.ownerId === 1 ? 'P1' : 'P2';
+        const cur = getSpellCurrentState(sp);
+        btn.textContent = `${isHit ? '🎯' : ''}[${side}] ${sp.canonicalText} (${formatDegreeLabel(cur.ain)} / ${sp.energy.toFixed(1)}R)`;
+        btn.onclick = () => selectSpellAsCounterTarget(sp);
+        box.appendChild(btn);
+      }
+    }
+
+    function syncCounterSelectionToInput(autoCast) {
+      const cSel = state.counterSelection;
+      const isConv = ['de', 'estra', 'mita', 'estra_mita'].includes(cSel.method);
+      let text = '';
+      if (isConv) {
+        const toRoot = ELEMENTS[cSel.toElemId].root;
+        const waterBypass = document.getElementById('waterBypassToggle').checked && (cSel.method === 'de' || cSel.method === 'estra');
+        text = `${cSel.selector} ${cSel.method} ${toRoot}${waterBypass ? ' mia Sela' : ''}`;
+      } else {
+        text = `${cSel.method} ${cSel.selector}`;
+      }
+      document.getElementById('incantationInput').value = text;
+      renderCounterConsole();
+      updateIncantationPreview();
+      if (autoCast) {
+        triggerManualCast(state.activeCaster);
+      }
+    }
+
+    function updateIncantationPreview() {
+      const raw = document.getElementById('incantationInput').value;
+      const parsed = parseIncantation(raw);
+      const previewEl = document.getElementById('spellPreview');
+      const chipsEl = document.getElementById('hintChips');
+      chipsEl.innerHTML = '';
+
+      if (parsed.status === 'empty') {
+        previewEl.innerHTML = '<span style="color:var(--text-muted)">詠唱文を入力または下のボタンで選択してください</span>';
+        return;
+      }
+
+      if (parsed.status === 'valid') {
+        if (parsed.type === 'base') {
+          const m = parsed.metrics;
+          previewEl.innerHTML = `
+            <div>
+              <span class="ok-text">✓ 有効術式:</span>
+              <strong style="color:${parsed.elem.color}; margin-left:4px;">${parsed.elem.name}・${formatDegreeLabel(m.ain)}</strong>
+              <span>[${parsed.suffix.label}]</span>
+            </div>
+            <div class="preview-metrics">
+              <span class="metric-pill">A_in: ${m.ain.toFixed(1)} S</span>
+              <span class="metric-pill">F: ${m.f.toFixed(1)}</span>
+              <span class="metric-pill" style="color:#60a5fa">コスト C: ${m.cost.toFixed(2)} Ar</span>
+              <span class="metric-pill" style="color:#fbbf24">E: ${m.energy.toFixed(2)} R</span>
+              <span class="metric-pill" style="color:#f87171">威力 D: ${m.damage.toFixed(2)} T</span>
+            </div>
+          `;
+        } else {
+          // Counter-arcane preview
+          const evalRes = evaluateCounterSpell(parsed, state.activeCaster);
+          const actionLabel = parsed.type === 'conversion'
+            ? `属性転換 (${parsed.conjVerb} → ${parsed.toElem.name})`
+            : parsed.meta.label;
+          if (evalRes.ok) {
+            previewEl.innerHTML = `
+              <div>
+                <span class="ok-text">✓ ${actionLabel}</span>
+                <span style="margin-left:6px; color:#cbd5e1;">対象: ${parsed.selector.label}</span>
+              </div>
+              <div class="preview-metrics">
+                <span class="metric-pill" style="color:#4ade80">捕捉: ${evalRes.details.length}件</span>
+                <span class="metric-pill" style="color:#60a5fa">予定コスト: ${evalRes.totalCost.toFixed(2)} Ar</span>
+              </div>
+            `;
+          } else {
+            previewEl.innerHTML = `
+              <div>
+                <span style="color:#fbbf24">◎ ${actionLabel}</span>
+                <span style="margin-left:6px; color:var(--text-muted);">[${evalRes.reason}]</span>
+              </div>
+            `;
+          }
+        }
+        return;
+      }
+
+      previewEl.innerHTML = `<span class="${parsed.status === 'need_suffix' ? '' : 'error-text'}" style="${parsed.status === 'need_suffix' ? 'color:#93c5fd' : ''}">${parsed.message}</span>`;
+
+      if (parsed.suggestions && parsed.suggestions.length > 0) {
+        const label = document.createElement('span');
+        label.style.fontSize = '11px';
+        label.style.color = 'var(--text-muted)';
+        label.textContent = '候補:';
+        chipsEl.appendChild(label);
+
+        for (const sug of parsed.suggestions) {
+          const chip = document.createElement('button');
+          chip.className = 'hint-chip';
+          chip.textContent = sug.label;
+          chip.onclick = () => {
+            document.getElementById('incantationInput').value = sug.text;
+            document.getElementById('incantationInput').focus();
+            updateIncantationPreview();
+          };
+          chipsEl.appendChild(chip);
+        }
+      }
+    }
+
+    function triggerManualCast(casterId) {
+      const raw = document.getElementById('incantationInput').value;
+      const parsed = parseIncantation(raw);
+      const res = castSpell(casterId, parsed);
+      if (!res.ok) {
+        const previewEl = document.getElementById('spellPreview');
+        previewEl.innerHTML = `<span class="error-text">⚠ ${res.reason}</span>`;
+      }
+    }
+
+    function populateLexiconTables() {
+      const pTable = document.getElementById('lexiconPrefixTable');
+      pTable.innerHTML = '<thead><tr><th>属性 (F₁)</th><th>半度 (1.0S)</th><th>1度 (2.0S)</th><th>2度 (4.0S)</th><th>3度 (6.0S)</th></tr></thead><tbody>' +
+        ELEMENT_ORDER.map(eid => {
+          const e = ELEMENTS[eid];
+          return `<tr>
+            <td style="color:${e.color}; font-weight:700">${e.name} (${e.f1})</td>
+            <td><code>${e.prefix.half}</code></td>
+            <td><code>${e.prefix['1']}</code></td>
+            <td><code>${e.prefix['2']}</code></td>
+            <td><code>${e.prefix['3']}</code></td>
+          </tr>`;
+        }).join('') + '</tbody>';
+
+      const sTable = document.getElementById('lexiconSuffixTable');
+      sTable.innerHTML = '<thead><tr><th>系統</th><th>攻撃(敵1人 / 全体)</th><th>防御(自分 / 全体)</th><th>自結界 / 敵結界 / 場</th></tr></thead><tbody>' +
+        [1, 2, 3, 4].map(g => {
+          const list = GROUP_SUFFIXES[g];
+          const atk1 = list.find(s => s.effect === 'attack' && s.target === 'enemy').word;
+          const atkA = list.find(s => s.effect === 'attack' && s.target === 'enemies').word;
+          const def1 = list.find(s => s.effect === 'defense' && s.target === 'self').word;
+          const defA = list.find(s => s.effect === 'defense' && s.target === 'allies').word;
+          const bar1 = list.find(s => s.effect === 'barrier' && s.target === 'self').word;
+          return `<tr>
+            <td>${GROUP_NAMES[g]}</td>
+            <td><code>${atk1}</code> / <code>${atkA}</code></td>
+            <td><code>${def1}</code> / <code>${defA}</code></td>
+            <td><code>${bar1}</code> / <code>qualen</code> / <code>froistia</code></td>
+          </tr>`;
+        }).join('') + '</tbody>';
+    }
+
+    // Event Listeners
+    document.getElementById('battleMode').addEventListener('change', e => {
+      state.battleMode = e.target.value;
+      document.getElementById('aiTypeGroup').style.display = state.battleMode === 'cpu' ? 'flex' : 'none';
+      resetSimulation();
+    });
+
+    document.getElementById('aiStrategy').addEventListener('change', e => {
+      state.aiStrategy = e.target.value;
+    });
+
+    document.getElementById('defenseMode').addEventListener('change', e => {
+      state.defenseMode = e.target.value;
+    });
+
+    document.getElementById('simSpeed').addEventListener('change', e => {
+      state.speed = parseFloat(e.target.value) || 0.5;
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      state.paused = !state.paused;
+      document.getElementById('pauseBtn').textContent = state.paused ? '再開' : '一時停止';
+      updateUI();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', resetSimulation);
+
+    document.getElementById('selectCasterP1').addEventListener('click', () => {
+      state.activeCaster = 1;
+      document.getElementById('selectCasterP1').classList.add('active');
+      document.getElementById('selectCasterP2').classList.remove('active');
+      document.getElementById('castP1Btn').textContent = 'P1 発動 (Enter)';
+      document.getElementById('castP2Btn').textContent = 'P2 発動';
+      updateIncantationPreview();
+      renderNearestCounterButtons();
+      updateSelectorHitCounts();
+      renderLiveTargets(true);
+    });
+
+    document.getElementById('selectCasterP2').addEventListener('click', () => {
+      state.activeCaster = 2;
+      document.getElementById('selectCasterP2').classList.add('active');
+      document.getElementById('selectCasterP1').classList.remove('active');
+      document.getElementById('castP1Btn').textContent = 'P1 発動';
+      document.getElementById('castP2Btn').textContent = 'P2 発動 (Enter)';
+      updateIncantationPreview();
+      renderNearestCounterButtons();
+      updateSelectorHitCounts();
+      renderLiveTargets(true);
+    });
+
+    document.querySelectorAll('.granularity-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.granularity-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.counterSelection.granularity = btn.dataset.gran;
+        renderLiveTargets(true);
+      });
+    });
+
+    canvas.addEventListener('click', e => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const padX = 72;
+      const laneW = canvas.width - padX * 2;
+      const laneY = canvas.height * 0.56;
+      const xToPx = pct => padX + (pct / 100) * laneW;
+
+      let picked = null;
+      let bestDist = Infinity;
+      for (const p of state.projectiles) {
+        const px = xToPx(p.x);
+        const radius = Math.min(26, Math.max(8, 7 + Math.sqrt(p.energy) * 3.8));
+        const d = Math.hypot(cx - px, cy - laneY);
+        if (d <= Math.max(28, radius + 16) && d < bestDist) {
+          bestDist = d;
+          picked = p;
+        }
+      }
+      if (!picked) {
+        for (const b of state.barriers) {
+          const bx = xToPx(b.x);
+          if (Math.abs(cx - bx) <= 20) {
+            picked = b;
+            break;
+          }
+        }
+      }
+
+      if (picked) {
+        selectSpellAsCounterTarget(picked);
+      }
+    });
+
+    function triggerNearestCounter(method) {
+      const res = castNearestCounter(state.activeCaster, method);
+      if (!res.ok) {
+        document.getElementById('spellPreview').innerHTML = `<span class="error-text">⚠ ${res.reason}</span>`;
+      }
+    }
+
+    document.getElementById('quickNearestRutesia').addEventListener('click', () => triggerNearestCounter('Rutesia'));
+    document.getElementById('quickNearestMittis').addEventListener('click', () => triggerNearestCounter('Mittis'));
+    document.getElementById('quickNearestNoi').addEventListener('click', () => triggerNearestCounter('Noi'));
+
+    document.getElementById('waterBypassToggle').addEventListener('change', () => {
+      if (!['de', 'estra'].includes(state.counterSelection.method)) {
+        state.counterSelection.method = 'estra';
+      }
+      syncCounterSelectionToInput(false);
+    });
+
+    document.getElementById('castP1Btn').addEventListener('click', () => triggerManualCast(1));
+    document.getElementById('castP2Btn').addEventListener('click', () => triggerManualCast(2));
+
+    const incInput = document.getElementById('incantationInput');
+    incInput.addEventListener('input', () => {
+      updateIncantationPreview();
+      renderLiveTargets(false);
+    });
+    incInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        triggerManualCast(state.activeCaster);
+      } else if (e.key === 'Tab') {
+        const firstChip = document.querySelector('#hintChips .hint-chip');
+        if (firstChip) {
+          e.preventDefault();
+          firstChip.click();
+        }
+      }
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        document.getElementById('tab-logs').style.display = target === 'logs' ? 'flex' : 'none';
+        document.getElementById('tab-affinity').style.display = target === 'affinity' ? 'block' : 'none';
+        document.getElementById('tab-lexicon').style.display = target === 'lexicon' ? 'block' : 'none';
+      });
+    });
+
+    // Main Animation Loop
+    let lastTimestamp = performance.now();
+    let lastLiveTargetRefresh = 0;
+    function loop(now) {
+      const rawDt = Math.min(0.1, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+
+      const simDt = rawDt * state.speed;
+      // Fixed sub-stepping for accurate 1D crossing
+      const subSteps = 4;
+      const subDt = simDt / subSteps;
+      for (let i = 0; i < subSteps; i++) {
+        stepSimulation(subDt);
+      }
+
+      // Advance cast text cut-in banners in real time so they always feel snappy
+      if (state.chantFlashes.length > 0) {
+        for (const cf of state.chantFlashes) cf.age += rawDt;
+        state.chantFlashes = state.chantFlashes.filter(cf => cf.age < cf.duration);
+      }
+
+      if (now - lastLiveTargetRefresh > 150) {
+        lastLiveTargetRefresh = now;
+        updateSelectorHitCounts();
+        renderLiveTargets(false);
+        renderNearestCounterButtons();
+        const curParsed = parseIncantation(document.getElementById('incantationInput').value);
+        if (curParsed.status === 'valid' && curParsed.type !== 'base') {
+          updateIncantationPreview();
+        }
+      }
+
+      renderArena();
+      updateUI();
+      requestAnimationFrame(loop);
+    }
+
+    // Initialize
+    populateLexiconTables();
+    renderCounterConsole();
+    syncQuickSelectionToInput(false);
+    resetSimulation();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
