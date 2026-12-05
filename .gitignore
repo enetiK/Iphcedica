@@ -33,3 +33,13 @@ desktop.ini
 
 # Local AI assistant instructions
 GEMINI.md
+
+# Drive-only directories & root ledgers (mirrored locally, not tracked in Git)
+/02_PDFs/
+/04_Notes/
+/05_Website/
+/06_Maps/
+/10_Archives/
+/99_WebsitesMaterials/
+/README.md
+/MarkdownList.md
